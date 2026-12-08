@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Action Potential, Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#12203a;--soft:#5a6680;--panel:#f3f6f9;--line:#d6dde6;--acc:#0b6fa8;--acc2:#0b4f7c;--gold:#e6a700;--btn:#12203a;--btnink:#fff;
+  --na:#7a5cd6;--k:#ef8a2f;--cl:#22a06b;--pr:#7d8590;--plus:#d64545;--minus:#2f6fd6;--good:#1f9d61;--bad:#c92a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:700 15px/1 "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.hdr{display:flex;align-items:center;gap:8px 14px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative}
+h1{font:800 clamp(18px,2vw,22px)/1.1 Archivo,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font:800 20px/1.2 Archivo,sans-serif;margin:0 0 10px}
+h3{font:800 15px/1.2 Archivo,sans-serif;margin:0 0 6px}
+h3 small{font:400 12px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:0 12px}
+.tabs button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);margin-right:6px;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.tabs button[aria-selected=true] b{background:var(--acc);color:#fff}
+.tools{display:flex;gap:6px;position:relative}
+#setBtn{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;gap:8px;width:260px}
+.opt{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.opt input[type=range]{width:130px;accent-color:var(--acc);height:44px}
+
+/* ---------- step-by-step stage ---------- */
+.stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:10px;padding:10px 12px}
+.col{display:flex;flex-direction:column;min-height:0}
+.figwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.fig{position:relative;flex:1;min-height:200px;border-radius:14px 14px 0 0;overflow:hidden;background:#eaf4fb}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.vm{position:absolute;right:10px;bottom:10px;background:#16222d;color:#7dffb0;border-radius:10px;padding:5px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.vm small{display:block;color:#9fb3c3;font:700 10.5px "Atkinson Hyperlegible",sans-serif;letter-spacing:.4px;text-transform:uppercase}
+.vm b{font-size:1.45rem}
+.toast{position:absolute;left:50%;top:30px;transform:translate(-50%,-8px);background:#16222d;color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;max-width:92%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:3}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .ev{color:#ffd23f}
+.en{position:relative;height:clamp(120px,19vh,180px);background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;flex:none}
+.en canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+.strip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;flex:none}
+.nav{display:flex;gap:6px}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:96px}
+#play.ready{animation:cta 1.6s ease-in-out infinite}
+@keyframes cta{50%{box-shadow:0 0 0 8px rgba(11,111,168,.22)}}
+#steps{display:flex;flex-wrap:wrap;gap:4px}
+.st{min-height:44px;padding:0 10px;font-size:14px;position:relative;overflow:hidden;box-shadow:inset 0 4px 0 var(--pc,#8a94a6);display:flex;align-items:center;gap:6px}
+.st .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:12px}
+.st i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+.st.done{border-color:var(--acc);color:var(--acc)}
+.st.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.st.on .n{background:#fff;color:var(--acc)}
+.st.on i{background:#fff}
+.cap{margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);flex:none;height:clamp(150px,23vh,196px);overflow:auto}
+.cap .ph{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#phs{display:inline-flex;align-items:center;gap:6px}#phs::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--pc,#8a94a6)}
+.cap .ph .rt{display:flex;align-items:center;gap:8px;color:var(--soft);font-weight:400}
+#say1{min-height:36px;padding:0 10px;font-size:14px;border-radius:999px}
+#ttl{font:800 clamp(18px,2vw,22px)/1.15 Archivo,sans-serif;margin:2px 0 4px}
+#say ul{margin:0;padding-left:20px;font-size:clamp(14px,1.3vw,15.5px);line-height:1.35}
+#say li{margin:1px 0}
+.link{margin:2px 0 6px;padding:5px 10px;border-radius:8px;background:#fff8dc;border-left:4px solid #f0c428;font-size:15px;line-height:1.35}
+.link.abs{background:#fdecec;border-left-color:#d64545}
+.link.rel{background:#fff6d6;border-left-color:#e0b400}
+
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;overflow:auto;min-height:0}
+.map svg{display:block;width:100%;height:auto;max-height:120px;border-radius:10px;background:#f7fbfd;border:1px solid var(--line);cursor:pointer}
+.map p{margin:4px 0 6px;font-size:13px;line-height:1.25}
+.zout{width:100%;min-height:38px;margin-bottom:10px;font-size:14px;background:var(--bg)}
+.chk{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.chk li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;align-items:center;padding:3px 8px;min-height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);transition:background .4s,border-color .4s}
+.chk .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font:800 14px/1 sans-serif;color:transparent;transition:all .3s}
+.chk li b{font-size:14.5px;line-height:1.2}
+.chk li small{font-size:12px;font-weight:400;color:var(--soft)}
+.chk li.act{border-color:var(--gold);background:#fffbea}
+.chk li.done{border-color:var(--good);background:#eaf7f0}
+.chk li.done .box{background:var(--good);border-color:var(--good);color:#fff}
+.chk li.new{animation:pop .7s ease}
+@keyframes pop{35%{transform:scale(1.05)}}
+.trk .refbar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:8px;border:1.5px solid var(--line);background:var(--bg)}
+.trk .refbar.abs{background:#fdecec;border-color:#d64545;color:#9c2222}
+.trk .refbar.rel{background:#fff6d6;border-color:#e0b400;color:#7a5c00}
+.trk .refbar.ok{background:#eaf7f0;border-color:var(--good);color:#126b41}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:13.5px;margin-bottom:4px}
+.watch{font-size:13.5px;line-height:1.3;background:#eef5fb;border-radius:8px;padding:7px 9px;margin:8px 0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--soft)}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:3px}
+
+/* intro zoom */
+#intro{position:absolute;inset:6px 8px;border-radius:14px;border:1px solid #c8dbe6;background:#f7fbfd;transition:opacity .7s ease 1.05s;z-index:4;overflow:hidden}
+#intro svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 58px);transform-origin:0 0;transition:transform 1.7s cubic-bezier(.55,0,.25,1);cursor:zoom-in}
+#intro.zoom{opacity:0;pointer-events:none}
+#intro.zoom .introbar{opacity:0}
+.introbar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 12px;background:#e9f3f9;border-top:1px solid #c8dbe6;transition:opacity .3s}
+.introbar span{font-size:15px;line-height:1.25}
+#introGo{background:var(--acc);border-color:var(--acc);color:#fff;white-space:nowrap;min-height:48px;font-size:17px;padding:0 22px;animation:cta 1.6s ease-in-out infinite}
+.pulse{animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.25}}
+
+/* ---------- other sections ---------- */
+.revwrap{flex:1;min-height:0;overflow:auto;padding:14px 12px}
+.wide{max-width:1240px;margin:0 auto}
+.subtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.subtabs button[aria-current=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.subtabs p{margin:0 0 0 8px;color:var(--soft);font-size:15px}
+.card{background:#fff;border-radius:14px;border:1px solid var(--line);padding:14px}
+.panel{position:relative;padding:0;overflow:hidden}
+.panel canvas{display:block;width:100%}
+.meter{position:absolute;top:10px;right:10px;background:#16222d;color:#7dffb0;border-radius:10px;padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right;pointer-events:none}
+.meter small{display:block;color:#9fb3c3;font:700 10.5px "Atkinson Hyperlegible",sans-serif;letter-spacing:.4px;text-transform:uppercase}
+.meter b{font-size:1.45rem}
+.graphtitle{position:absolute;left:58px;top:8px;font-weight:700;font-size:.85rem;color:#4a6378}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px;border-top:1px solid var(--line);font-size:.82rem;color:var(--soft)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.lab{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+.lab .panel canvas{height:330px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px 12px;border:2px solid var(--line);background:#fff;text-align:left;min-height:56px}
+.tog b{font-size:15px}
+.tog small{color:var(--soft);font-size:12.5px;font-weight:400}
+.tog.on{border-color:currentColor;background:#f6fbff}
+.tog[data-k="na"].on{color:var(--na)} .tog[data-k="k"].on{color:var(--k)} .tog[data-k="cl"].on{color:var(--cl)} .tog[data-k="pump"].on{color:#2f8579}
+.tog.on small{color:inherit}
+.readout{margin-top:10px;font-size:14.5px}
+.readout .flow{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.flow div{padding:3px 8px;border-radius:6px;background:#f2f5f8}
+.grad{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:13px;margin-top:8px}
+.grad .bar{height:9px;border-radius:5px;background:#e6ebf0;overflow:hidden}
+.grad .bar i{display:block;height:100%;border-radius:5px}
+.missions{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.missions li{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#f4f7fa;font-size:14.5px}
+.missions li .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #b8c5d0;display:grid;place-items:center;font-weight:900;color:#fff}
+.missions li.done{background:#e6f6ee}
+.missions li.done .box{background:var(--good);border-color:var(--good)}
+.missions li .why{display:block;color:#137a48;font-size:13px;margin-top:2px}
+.mini canvas{width:100%;height:150px;display:block}
+.chal{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}
+.chal .panel canvas{height:330px}
+.fire{font-size:18px;min-height:56px;background:#f0c428;border-color:#e0b400;color:#3a2c00;font-weight:800;width:100%}
+.range{display:flex;align-items:center;gap:8px;margin:10px 0}
+.range input{flex:1;accent-color:#c99a00;height:40px}
+.log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.log li{padding:7px 10px;border-radius:8px;font-size:14px;border-left:5px solid #b8c5d0;background:#f4f7fa}
+.log li.fired{border-color:var(--good);background:#e8f7ef}
+.log li.abs{border-color:#d64545;background:#fdecec}
+.log li.rel{border-color:#e0b400;background:#fff6d6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e9eef2;color:#4a5866;white-space:nowrap}
+.chip.open{background:#dff5e9;color:#137a48}
+.chip.inact{background:#fde3e3;color:#b42c2c}
+.chip.slow{background:#fff1d6;color:#9a5d00}
+.chip.busy{background:#dbeefa;color:#0b5d91}
+.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.inline label{font-size:15px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.inline input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+
+/* review (same pattern as the photosynthesis page) */
+.rv{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px)}
+.rvtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rvtop span{color:var(--soft);font-size:15px}
+.rvbar{height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:6px 0 16px}
+.rvbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.rvq h3{font:800 clamp(18px,2.2vw,23px)/1.25 Archivo,sans-serif;margin:0 0 12px}
+.rvo{display:grid;gap:8px}
+.rvo button{text-align:left;min-height:50px;padding:8px 14px;font-weight:700;line-height:1.3;display:flex;gap:12px;align-items:center;background:var(--bg)}
+.rvo button b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px}
+.rvo button.right{border-color:var(--good);background:#e8f7ef}
+.rvo button.right b{background:var(--good);border-color:var(--good);color:#fff}
+.rvo button.wrong{border-color:var(--bad);background:#fdecec}
+.rvo button.wrong b{background:var(--bad);border-color:var(--bad);color:#fff}
+.rvo button:disabled{opacity:1;cursor:default}
+.rvx{margin-top:12px;padding:10px 14px;border-radius:10px;border-left:4px solid var(--good);background:var(--bg)}
+.rvx p{margin:0 0 8px}
+.rvx.no{border-left-color:var(--bad)}
+.rvx .state{font-size:14px;color:var(--soft);margin:4px 0 6px}
+.rvx .jmp1{background:var(--btn);color:var(--btnink);border-color:var(--btn);margin-top:6px}
+.qcanvas{width:100%;height:250px;display:block;border-radius:10px;border:2px dashed #c7d3dc;cursor:crosshair;touch-action:manipulation;background:#fff}
+.seq{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px;align-items:center;background:var(--bg)}
+.seq button{border-radius:999px;background:var(--acc);border-color:var(--acc);color:#fff}
+.seq button.ok{background:var(--good);border-color:var(--good)}
+.seq button.bad{background:var(--bad);border-color:var(--bad)}
+.seq em{color:var(--soft);font-size:15px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{background:var(--bg)}
+.rvnav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+#rvnext,.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.sum li{margin-bottom:8px}
+.revsteps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+
+/* extension */
+.ext{max-width:1240px;margin:0 auto}
+.exhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 20px;flex-wrap:wrap;margin-bottom:10px}
+.exhead h2{margin:0}.exhead p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.excases{display:flex;gap:6px;flex-wrap:wrap}
+.excases button[aria-current=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.excases button.fin{border-color:var(--good)}
+.exgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.brief,.exq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.brief h3{font:800 19px/1.2 Archivo,sans-serif;margin:2px 0 8px}
+.brief .kick{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--acc)}
+.brief p{margin:0 0 8px;font-size:15px;line-height:1.4}
+.brief figure{margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.brief figure svg{display:block;width:100%;height:auto}
+.brief figcaption{font-size:12.5px;color:#4a5568;padding:2px 4px}
+.exq h3{font:800 clamp(17px,2vw,20px)/1.3 Archivo,sans-serif;margin:0 0 10px}
+.exq .rvo button{min-height:48px;font-weight:400}
+.exnav{display:flex;justify-content:space-between;margin-top:12px}
+.exprog{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:6px}
+.labsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}
+.labsw button{min-height:46px;text-align:left;font-size:14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.onoff{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--panel);color:var(--soft)}
+.labsw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.labsw button[aria-pressed=true] .onoff{background:rgba(255,255,255,.25);color:#fff}
+.seg2{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:14px;color:var(--soft)}
+.seg2 button{min-height:38px;font-size:14px;background:var(--bg)}
+.seg2 button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.labtab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin-top:8px}
+.labtab b{text-align:right}
+.labnote{margin-top:8px!important;padding:8px 10px;border-radius:8px;background:var(--bg);border-left:4px solid var(--acc)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,16,30,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg);border-radius:16px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px}
+.mhead{display:flex;justify-content:space-between;align-items:center}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.key{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:15px}
+.key svg{width:52px;height:36px}
+.try{margin:0;padding-left:1.2em}
+.try li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft);border-left:3px solid var(--gold);padding-left:12px;margin:14px 0}
+kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+[hidden]{display:none!important}
+.rfstages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rfstages button{box-shadow:inset 0 4px 0 var(--pc);background:#fff;font-size:14px}
+.rfstages button[aria-current=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.rfgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.rfmem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.rfmem p{margin:0;font-size:14.5px;line-height:1.4}
+.rfbadge{display:inline-block;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.rfbadge.ok{background:#dff5e9;color:#137a48}.rfbadge.abs{background:#fde3e3;color:#9c2222}.rfbadge.rel{background:#fff1d6;color:#7a5c00}
+.rfrows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;font-size:14.5px;margin:8px 0}
+.rfrows span:nth-child(odd){font-weight:800}
+.rffire{padding:9px 12px;border-radius:10px;font-weight:800;font-size:15.5px;margin:6px 0 8px}
+.rffire.ok{background:#e8f7ef;color:#126b41}.rffire.abs{background:#fdecec;color:#9c2222}.rffire.rel{background:#fff6d6;color:#7a5c00}
+@media (max-width:900px){.rfgrid,.rfmem{grid-template-columns:1fr}}
+/* step builder */
+.sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.sbhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sbhead .pill{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800}
+.sbhead h3{margin:0;font-size:19px}
+.sbrow{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.sbrow.ok{border-color:var(--good);background:#f1faf5}.sbrow.no{border-color:var(--bad);background:#fdf3f3}
+.sbrow .lab{font-weight:800;font-size:14.5px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.sbrow .lab small{font-weight:700;font-size:12.5px}
+.sbopts{display:flex;flex-wrap:wrap;gap:6px}
+.sbopts button{min-height:40px;font-size:14px;padding:0 12px;background:var(--bg)}
+.sbopts button[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.sbopts button.right{background:var(--good);border-color:var(--good);color:#fff}
+.sbopts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.sbopts button:disabled{opacity:1;cursor:default}.sbopts button:disabled:not(.right):not(.wrong){opacity:.5}
+.sbnav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sbdots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.sbdots button{min-height:36px;min-width:36px;padding:0 8px;font-size:13px}
+.sbdots button.cur{outline:3px solid var(--gold)}
+.sbdots button.full{background:#e8f7ef;border-color:var(--good)}
+.sbdots button.part{background:#fff6d6;border-color:#e0b400}
+@media (max-width:900px){.sb{grid-template-columns:1fr}}
+/* predict-first card */
+.predict{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;z-index:5;padding:0 8px;pointer-events:none}
+.pbox{pointer-events:auto;background:rgba(255,255,255,.97);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;width:min(720px,100%);box-shadow:0 4px 14px rgba(10,30,60,.18)}
+.pk{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--acc);text-transform:uppercase}
+.pq{font:800 15.5px/1.25 Archivo,sans-serif;margin:2px 0 6px}
+.po{display:flex;flex-wrap:wrap;gap:6px}
+.po button{text-align:left;min-height:36px;font-size:14px;background:var(--bg);font-weight:700;line-height:1.25;padding:8px 12px}
+.po button.right{border-color:var(--good);background:#e8f7ef}
+.po button.wrong{border-color:var(--bad);background:#fdecec}
+.po button:disabled{opacity:1;cursor:default}
+.pf{margin-top:6px;font-size:14px;line-height:1.3}
+.pf:empty{display:none}
+.pn{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:6px}
+.pn button{min-height:36px;font-size:14px}
+.pk{display:flex;justify-content:space-between;align-items:center}
+.pn small{color:var(--soft);font-size:12.5px}
+#pgo{background:var(--acc);border-color:var(--acc);color:#fff}
+.mcount{font:700 12.5px "Atkinson Hyperlegible",sans-serif;color:var(--soft);margin-left:6px}
+.mcount.all{color:var(--good)}
+@media (max-width:1180px){.h1x{display:none}.kx{display:none}.tabs{gap:4px}.tabs button{padding:0 9px}.tabs button b{margin-right:4px}.hdr{gap:8px 10px}}
+@media (max-width:820px){.kx{display:none}}
+
+@media (max-width:1400px){.st:not(.on) .lbl{display:none}}
+@media (max-width:980px){.lab,.chal,.exgrid{grid-template-columns:1fr}}
+@media (max-width:900px),(max-height:560px){.app{height:auto;min-height:100dvh}.stage{grid-template-columns:1fr}.figwrap{flex:none}.fig{flex:none;height:clamp(280px,40vh,460px)}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;overflow:visible}.lists{display:contents}.side .trk{grid-column:1/-1}
+  #intro{bottom:auto;height:min(100%,calc(100vw * .62))}}
+@media (max-width:600px){.side{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.tabs button{font-size:14px;padding:0 10px}.toggles,.labsw{grid-template-columns:1fr}.st .lbl{display:none}}
+@media (prefers-reduced-motion:reduce){#intro svg,#intro{transition:none}#introGo,#play.ready{animation:none}.chk li.new,.pulse{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hdr">
+  <h1>The action potential<span class="h1x">, step by step</span></h1>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tabS" aria-selected="true"><b>1</b> Step by step</button>
+    <button type="button" role="tab" id="tabF" aria-selected="false"><b>2</b> Refractory<span class="h1x"> periods</span></button>
+    <button type="button" role="tab" id="tabP" aria-selected="false"><b>3</b> Practice lab</button>
+    <button type="button" role="tab" id="tabR" aria-selected="false"><b>4</b> Review</button>
+    <button type="button" role="tab" id="tabE" aria-selected="false"><b>5</b> Extension</button>
+  </div>
+  <div class="tools">
+    <button id="keyBtn" type="button">Key<span class="kx"> &amp; tips</span></button>
+    <button id="setBtn" type="button" aria-expanded="false" aria-controls="setPop" aria-label="Settings">⚙</button>
+    <div class="pop" id="setPop" hidden>
+      <label class="opt">Speed <input id="sp" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Playback speed"></label>
+      <label class="opt"><input id="pred" type="checkbox"> Ask a prediction before every step</label>
+      <label class="opt"><input id="hold" type="checkbox" checked> Pause after each step</label>
+      <label class="opt"><input id="auto" type="checkbox"> Read each step aloud</label>
+      <button id="zm" type="button">Show the neuron again</button>
+      <button id="fs" type="button">Full screen</button>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= 1 · STEP BY STEP ======================= -->
+<main class="stage" id="secS">
+  <div class="col">
+    <div class="figwrap">
+    <div class="fig" id="fig">
+      <canvas id="memCanvas" aria-label="Animated membrane at the axon hillock. The caption below describes each step."></canvas>
+      <div class="vm"><small>Membrane potential</small><b id="meterV">−70 mV</b></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="en"><canvas id="graphCanvas" aria-label="Graph of the membrane potential at the axon hillock. Tap to jump to a moment."></canvas></div>
+      <div class="predict" id="predict" hidden><div class="pbox" role="dialog" aria-label="Predict before this step">
+        <div class="pk"><span>🤔 Predict first</span></div><div class="pq" id="pq"></div><div class="po" id="po"></div><div class="pf" id="pf" aria-live="polite"></div>
+        <div class="pn"><button id="pskip" type="button">Skip</button><button id="pgo" type="button" hidden>Watch it ▶</button></div>
+      </div></div>
+    </div>
+    <div class="strip">
+      <div class="nav">
+        <button id="back" type="button" aria-label="Previous step">◀</button>
+        <button id="play" type="button">Play</button>
+        <button id="next" type="button" aria-label="Next step">▶</button>
+        <button id="whole" type="button" title="Play all six steps without stopping">⟲ Whole AP</button>
+      </div>
+      <div id="steps" aria-label="Steps"></div>
+    </div>
+    <div class="cap">
+      <div class="ph"><span id="phs"></span><span class="rt"><span id="cnt"></span><button id="pred1" type="button" aria-label="Predict what happens in this step" style="min-height:36px;padding:0 10px;font-size:14px;border-radius:999px">🤔 Predict</button><button id="say1" type="button" aria-label="Read this step aloud">🔊 Read</button></span></div>
+      <div id="ttl"></div>
+      <div class="link" id="lnk"></div>
+      <div id="say" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="intro">
+    <svg id="isvg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Labeled neuron with the axon hillock highlighted">
+      <rect width="900" height="500" fill="#f7fbfd"/>
+      <defs><clipPath id="ic"><circle cx="660" cy="150" r="92"/></clipPath></defs>
+      <text x="24" y="36" font-size="22" font-weight="800" fill="#12203a" font-family="Archivo,sans-serif">The neuron</text>
+      <g stroke="#c88a5a" stroke-linecap="round" fill="none">
+        <path d="M185 300 C150 270 120 245 72 225" stroke-width="9"/><path d="M122 250 L98 205" stroke-width="6"/><path d="M98 232 L44 244" stroke-width="5"/>
+        <path d="M182 348 C142 372 112 398 62 410" stroke-width="9"/><path d="M112 395 L84 448" stroke-width="6"/><path d="M138 376 L66 362" stroke-width="5"/>
+        <path d="M212 258 C206 212 196 176 168 134" stroke-width="8"/><path d="M200 186 L240 146" stroke-width="5"/>
+        <path d="M222 386 C224 420 214 450 196 482" stroke-width="7"/>
+      </g>
+      <circle cx="235" cy="320" r="68" fill="#f6d1b1" stroke="#c88a5a" stroke-width="5"/>
+      <circle cx="224" cy="314" r="22" fill="#d9a07a" stroke="#b77a52" stroke-width="3"/>
+      <path d="M296 288 C322 300 342 311 372 313 L372 327 C342 329 322 340 296 352 Z" fill="#f6d1b1" stroke="#c88a5a" stroke-width="4"/>
+      <rect x="370" y="313" width="452" height="14" fill="#f6d1b1" stroke="#c88a5a" stroke-width="3"/>
+      <g fill="#fff3c4" stroke="#d9b44a" stroke-width="3"><rect x="400" y="303" width="80" height="34" rx="16"/><rect x="495" y="303" width="80" height="34" rx="16"/><rect x="590" y="303" width="80" height="34" rx="16"/><rect x="685" y="303" width="80" height="34" rx="16"/></g>
+      <g stroke="#c88a5a" stroke-width="7" stroke-linecap="round" fill="none"><path d="M820 320 C840 300 852 282 868 268"/><path d="M820 320 L876 320"/><path d="M820 320 C840 340 852 360 868 374"/></g>
+      <g fill="#e8a46a" stroke="#c88a5a" stroke-width="3"><circle cx="872" cy="263" r="10"/><circle cx="882" cy="320" r="10"/><circle cx="872" cy="380" r="10"/></g>
+      <path d="M340 300 L590 205 M346 334 L640 241" stroke="#4b8f9e" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+      <g clip-path="url(#ic)">
+        <rect x="560" y="50" width="200" height="90" fill="#eaf4fb"/><rect x="560" y="160" width="200" height="90" fill="#fdf2e3"/>
+        <rect x="560" y="132" width="200" height="36" fill="#f6e7b9"/>
+        <g id="ihead"></g>
+        <rect x="612" y="122" width="14" height="56" rx="5" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/><rect x="632" y="122" width="14" height="56" rx="5" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/>
+        <rect x="680" y="122" width="14" height="56" rx="5" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/><rect x="700" y="122" width="14" height="56" rx="5" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/>
+        <g fill="#7a5cd6"><circle cx="590" cy="90" r="7"/><circle cx="640" cy="80" r="7"/><circle cx="700" cy="96" r="7"/><circle cx="725" cy="70" r="7"/></g>
+        <g fill="#ef8a2f"><circle cx="600" cy="210" r="7"/><circle cx="660" cy="222" r="7"/><circle cx="715" cy="205" r="7"/></g>
+        <g font-size="16" font-weight="900" text-anchor="middle"><text x="575" y="126" fill="#d64545">+</text><text x="665" y="126" fill="#d64545">+</text><text x="735" y="126" fill="#d64545">+</text><text x="575" y="186" fill="#2f6fd6">−</text><text x="665" y="186" fill="#2f6fd6">−</text><text x="735" y="186" fill="#2f6fd6">−</text></g>
+      </g>
+      <circle cx="660" cy="150" r="92" fill="none" stroke="#4b8f9e" stroke-width="4"/>
+      <text x="660" y="262" font-size="13" fill="#4b8f9e" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif">magnified membrane</text>
+      <g id="hiH"><ellipse cx="334" cy="320" rx="44" ry="40" fill="none" stroke="#e6a700" stroke-width="5" class="pulse"/></g>
+      <rect id="zH" x="320" y="312" width="28" height="16" fill="none"/>
+      <g font-family="Atkinson Hyperlegible,sans-serif" font-size="15" fill="#12203a">
+        <g stroke="#6b7884" stroke-width="1.5" fill="none"><path d="M60 92 L72 210"/><path d="M308 214 L268 266"/><path d="M330 430 L334 362"/><path d="M500 410 L487 330"/><path d="M712 410 L722 340"/><path d="M880 440 L872 392"/></g>
+        <text x="24" y="66" font-weight="700">Dendrites</text><text x="24" y="84" font-size="13" fill="#4a5a6c">receive the stimulus</text>
+        <text x="270" y="196" font-weight="700">Cell body</text><text x="270" y="212" font-size="13" fill="#4a5a6c">(soma)</text>
+        <text x="250" y="450" font-weight="700">Axon hillock</text><text x="250" y="468" font-size="13" fill="#4a5a6c">where the action potential starts</text>
+        <text x="470" y="428" font-weight="700">Axon</text>
+        <text x="680" y="428" font-weight="700">Myelin sheath</text>
+        <text x="886" y="458" font-weight="700" text-anchor="end">Axon terminals</text>
+      </g>
+    </svg>
+    <div class="introbar"><span>Today we zoom in on one place: the axon hillock, where the action potential starts.</span><button id="introGo" type="button">Zoom in to the axon hillock ▶</button></div>
+  </div>
+
+  <aside class="side" aria-label="Location, checklists and status">
+    <div class="map"><h3>You are here</h3>
+      <svg id="mapSvg" viewBox="0 0 300 120" role="img" aria-label="Small neuron map with the axon hillock highlighted">
+        <g stroke="#c88a5a" stroke-linecap="round" fill="none" stroke-width="4"><path d="M58 58 L22 36"/><path d="M58 64 L14 70"/><path d="M60 72 L26 100"/><path d="M70 50 L58 18"/></g>
+        <circle cx="76" cy="64" r="24" fill="#f6d1b1" stroke="#c88a5a" stroke-width="3"/>
+        <path d="M98 54 L122 60 L122 68 L98 74 Z" fill="#f6d1b1" stroke="#c88a5a" stroke-width="2"/>
+        <rect x="122" y="60" width="150" height="8" fill="#f6d1b1" stroke="#c88a5a" stroke-width="1.5"/>
+        <g fill="#fff3c4" stroke="#d9b44a" stroke-width="2"><rect x="134" y="55" width="30" height="18" rx="8"/><rect x="170" y="55" width="30" height="18" rx="8"/><rect x="206" y="55" width="30" height="18" rx="8"/></g>
+        <g stroke="#c88a5a" stroke-width="3" stroke-linecap="round"><path d="M272 64 L290 50"/><path d="M272 64 L292 64"/><path d="M272 64 L290 78"/></g>
+        <ellipse cx="110" cy="64" rx="18" ry="16" fill="rgba(230,167,0,.2)" stroke="#e6a700" stroke-width="3" class="pulse"/>
+        <text x="110" y="104" font-size="12" text-anchor="middle" font-weight="700" fill="#12203a" font-family="Atkinson Hyperlegible,sans-serif">axon hillock</text>
+      </svg>
+      <p><b>Axon hillock</b>: the trigger zone. If it reaches −55 mV, an AP fires.</p>
+      <button id="zout" type="button" class="zout">⤢ Zoom out to the neuron</button>
+    </div>
+    <div class="lists">
+      <div><h3>Ions on the move <small>✓ when they cross</small></h3><ul class="chk" id="ionsL"></ul></div>
+      <div><h3>Checkpoints <small>✓ when reached</small></h3><ul class="chk" id="chkL"></ul></div>
+    </div>
+    <div class="trk" id="trk"></div>
+    <div class="lg"><span><i style="background:var(--na)"></i>Na⁺</span><span><i style="background:var(--k)"></i>K⁺</span><span><i style="background:var(--cl)"></i>Cl⁻</span><span><i style="background:var(--pr)"></i>Pr⁻</span><span><b style="color:var(--plus)">+</b>/<b style="color:var(--minus)">−</b> membrane charge</span></div>
+  </aside>
+</main>
+
+<!-- ======================= 2 · PRACTICE LAB ======================= -->
+<main class="revwrap" id="secF" hidden>
+  <div class="wide">
+    <div class="exhead"><div><h2>The refractory periods</h2><p>Once an action potential starts, when can the neuron fire again? Step through the stages, or tap or drag on either graph.</p></div></div>
+    <div class="rfstages" id="rfStages"></div>
+    <div class="rfgrid">
+      <div class="card">
+        <canvas id="rfAP" style="width:100%;height:230px;display:block;touch-action:none;cursor:pointer" aria-label="Action potential graph with the refractory periods shaded"></canvas>
+        <canvas id="rfNeed" style="width:100%;height:150px;display:block;touch-action:none;cursor:pointer;margin-top:4px" aria-label="Graph of how strong a stimulus must be to fire a new action potential"></canvas>
+        <div class="inline"><button id="rfPlay" type="button" class="go">▶ Play through</button><span style="font-size:13.5px;color:var(--soft)">Top: the action potential. Bottom: how strong a stimulus has to be to start a <b>new</b> one.</span></div>
+      </div>
+      <div class="card" id="rfInfo" aria-live="polite"></div>
+    </div>
+    <div class="rfmem">
+      <div class="card" style="border-color:#d64545"><h3 style="color:#9c2222">Absolute refractory period</h3><p><b>Absolutely impossible.</b> From the moment the Na⁺ channels open until they reset near −70 mV, <b>no</b> stimulus can start a new AP, however strong. The Na⁺ channels are either already open or plugged by their inactivation gates.</p></div>
+      <div class="card" style="border-color:#e0b400"><h3 style="color:#7a5c00">Relative refractory period</h3><p><b>Relatively more difficult.</b> The Na⁺ channels have reset, so a new AP is possible. But the membrane is below −70 mV and a few K⁺ are still leaving through the slow K⁺ channels, so it takes a <b>stronger-than-normal</b> stimulus.</p></div>
+      <div class="card"><h3>Why it matters</h3><p>Each AP has to finish before the next one can start. That keeps every AP separate and sets a <b>top speed</b>: a neuron can only fire so many APs per second. A stronger stimulus makes a neuron fire more often, never a bigger AP.</p></div>
+    </div>
+  </div>
+</main>
+
+<main class="revwrap" id="secP" hidden>
+  <div class="wide">
+    <div class="subtabs" id="subtabs">
+      <button type="button" data-sub="build" aria-current="false">Step Builder</button>
+      <button type="button" data-sub="lab" aria-current="true">Ion Lab</button>
+      <button type="button" data-sub="chal" aria-current="false">Refractory Challenge</button>
+      <p id="subhint">Open channels and watch how the moving ions change the local membrane.</p>
+    </div>
+    <div id="sub-build" hidden><div class="sb">
+      <div class="card"><div id="sbLeft"></div><canvas id="sbGraph" style="width:100%;height:190px;display:block;margin-top:8px"></canvas>
+        <p style="font-size:13px;color:var(--soft);margin:6px 0 0">The shaded part of the graph is the step you're building.</p></div>
+      <div class="card" id="sbRight"></div>
+    </div></div>
+    <div id="sub-lab">
+      <div class="lab">
+        <div>
+          <div class="card panel">
+            <canvas id="labCanvas" aria-label="Ion lab membrane"></canvas>
+            <div class="meter"><small>Membrane potential</small><b id="labV">−70 mV</b></div>
+          </div>
+          <div class="card mini" style="margin-top:12px;padding:8px"><canvas id="labGraph"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Open the doors and watch what the ions do</h3>
+          <p style="margin:0 0 10px;color:var(--soft);font-size:14.5px">Each button opens a channel. Watch which way the ions move and what happens to the charge on each side of the membrane.</p>
+          <div class="toggles">
+            <button class="tog" data-k="na"><b>Na⁺ channels</b><small>closed</small></button>
+            <button class="tog" data-k="k"><b>K⁺ channels</b><small>closed</small></button>
+            <button class="tog" data-k="cl"><b>Cl⁻ channels</b><small>closed</small></button>
+            <button class="tog on" data-k="pump"><b>Na⁺/K⁺ pump</b><small>running</small></button>
+          </div>
+          <div class="readout">
+            <b>Ion movement right now:</b>
+            <div class="flow" id="labFlow"></div>
+            <div class="grad">
+              <span>Na⁺ gradient</span><div class="bar"><i id="gNa" style="background:var(--na)"></i></div>
+              <span>K⁺ gradient</span><div class="bar"><i id="gK" style="background:var(--k)"></i></div>
+            </div>
+          </div>
+          <h3 style="margin-top:14px">Lab missions <span class="mcount" id="labCount"></span></h3>
+          <ul class="missions" id="labMissions"></ul>
+          <button id="labReset" style="margin-top:10px">Reset lab</button>
+        </div>
+      </div>
+    </div>
+    <div id="sub-chal" hidden>
+      <div class="chal">
+        <div class="card panel">
+          <div class="graphtitle">Live recording: axon hillock</div>
+          <canvas id="chalCanvas"></canvas>
+          <div class="legend">
+            <span><i style="background:rgba(214,69,69,.45)"></i>Absolute refractory</span>
+            <span><i style="background:rgba(240,196,40,.6)"></i>Relative refractory</span>
+            <span>⚡ = your stimulus</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Can you make it fire?</h3>
+          <p style="margin:0;color:var(--soft);font-size:14.5px">Send a stimulus to the hillock. Try it at rest, during an AP, and during the undershoot.</p>
+          <div class="range"><span>Weak</span><input type="range" id="stimAmp" min="5" max="60" value="20" aria-label="Stimulus strength"><span>Strong</span><b id="stimAmpV" style="min-width:2.2em;text-align:right">20</b></div>
+          <button class="fire" id="btnFire">⚡ STIMULATE</button>
+          <div class="inline"><label><input type="checkbox" id="slowmo"> Slow motion</label><button id="chalReset">Reset</button></div>
+          <div class="chips"><span class="chip" id="c-na">Na⁺: closed</span><span class="chip" id="c-k">K⁺: closed</span><span class="chip" id="c-ref">Ready to fire</span></div>
+          <h3 style="margin-top:10px">Challenge missions <span class="mcount" id="chalCount"></span></h3>
+          <ul class="missions" id="chalMissions"></ul>
+          <ul class="log" id="chalLog"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= 3 · REVIEW ======================= -->
+<main class="revwrap" id="secR" hidden>
+  <div class="rv">
+    <div class="rvtop"><h2>Check your understanding</h2><span id="rvp"></span></div>
+    <div class="rvbar"><i id="rvbar"></i></div>
+    <div id="rvq"></div>
+    <div class="rvnav"><button id="rvback" type="button">◀ Back</button><button id="rvnext" type="button">Next ▶</button></div>
+  </div>
+</main>
+
+<!-- ======================= 4 · EXTENSION ======================= -->
+<main class="revwrap" id="secE" hidden>
+  <div class="ext">
+    <div class="exhead">
+      <div><h2>Extension: alter the action potential</h2><p>Use the model to explain and predict what happens when something changes the channels, the pump or the ions, and connect it to the whole nervous system.</p></div>
+      <div class="excases" id="exCases"></div>
+    </div>
+    <div class="exgrid">
+      <article class="brief" id="exBrief"></article>
+      <section class="exq" id="exQ" aria-live="polite"></section>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="modal" id="keyModal" hidden role="dialog" aria-modal="true" aria-labelledby="keyTtl">
+  <div class="mbox">
+    <div class="mhead"><h2 id="keyTtl">Key &amp; tips</h2><button id="keyClose" type="button" aria-label="Close">✕</button></div>
+    <div class="mgrid">
+      <div><h3>Key</h3><div class="key" id="key"></div></div>
+      <div><h3>Think about it</h3><ol class="try" id="try"></ol><p class="note" id="lim"></p>
+        <p class="opt" style="display:block">Tap or drag on the graph to jump to any moment. Swipe left or right on the animation to change step. Keyboard: <kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>Space</kbd> play or pause, <kbd>R</kbd> replay</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const COL = {na:'#7a5cd6', k:'#ef8a2f', cl:'#22a06b', pr:'#7d8590', plus:'#d64545', minus:'#2f6fd6', pump:'#4f9d93'};
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const fmtV = v => (v<-0.5?'−':(v>0.5?'+':'')) + Math.abs(Math.round(v)) + ' mV';
+const $ = s=>document.querySelector(s);
+
+function setupCanvas(cv){
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio||1;
+  const W = Math.max(10,r.width), H = Math.max(10,r.height);
+  const w = Math.round(W*d), h = Math.round(H*d);
+  if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0);
+  return {ctx,W,H};
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function isVisible(el){ return el.offsetParent!==null; }
+class Neuron{
+  constructor(){ this.reset(); }
+  reset(){ this.t=0; this.V=-70; this.na='closed'; this.k=0; this.kT=0; this.stims=[]; this.apCount=0; }
+  stimulate(amp, dur=0.3){ this.stims.push({t0:this.t, amp, dur}); }
+  current(){ let I=0; for(const s of this.stims){ if(this.t>=s.t0 && this.t<s.t0+s.dur) I+=s.amp/s.dur; } return I; }
+  step(dt){
+    if(this.na==='closed' && this.V>=-55){ this.na='open'; this.apCount++; }
+    else if(this.na==='open' && this.V>=30){ this.na='inactivated'; this.kT=1; }
+    else if(this.na==='inactivated' && this.V<=-70){ this.na='closed'; this.kT=0; }
+    const tau = this.kT>this.k ? 0.25 : 1.3;
+    this.k += (this.kT-this.k)*Math.min(1,dt/tau);
+    const gNa = this.na==='open'?3:0, gK = 2.2*this.k, gL = 0.5;
+    const dV = gNa*(60-this.V) + gK*(-90-this.V) + gL*(-70-this.V) + this.current();
+    this.V += dV*dt; this.t += dt;
+    if(this.stims.length) this.stims = this.stims.filter(s=>this.t < s.t0+s.dur+0.01);
+  }
+  refr(){ if(this.na!=='closed') return 'abs'; if(this.k>0.06 || this.V<-71.5) return 'rel'; return 'none'; }
+}
+
+/* ---------- Guided trace (precomputed so it can be scrubbed) ---------- */
+function buildTrace(){
+  const n = new Neuron(), dt = 0.002;
+  const T = {dt, t:[], V:[], na:[], k:[], kT:[], step:[], refr:[]};
+  let phase = 1, stimDone=false, restT=null;
+  while(true){
+    if(!stimDone && n.t>=1.0){ n.stimulate(22); stimDone=true; phase=2; }
+    n.step(dt);
+    if(phase===2 && n.na==='open') phase=3;
+    else if(phase===3 && n.na==='inactivated') phase=4;
+    else if(phase===4 && n.na==='closed') phase=5;
+    else if(phase===5 && n.k<0.04 && n.V>-70.6){ phase=6; restT=n.t; }
+    T.t.push(n.t); T.V.push(n.V); T.na.push(n.na); T.k.push(n.k); T.kT.push(n.kT); T.step.push(phase); T.refr.push(n.refr());
+    if(phase===6 && n.t>restT+2.6) break;
+    if(n.t>40) break;
+  }
+  T.n = T.t.length; T.tEnd = T.t[T.n-1];
+  T.start = {}; T.end = {};
+  for(let i=0;i<T.n;i++){ const s=T.step[i]; if(T.start[s]===undefined) T.start[s]=(i===0?0:T.t[i]); T.end[s]=T.t[i]; }
+  T.start[1]=0;
+  let iMin=0; for(let i=0;i<T.n;i++) if(T.V[i]<T.V[iMin]) iMin=i;
+  let relEnd=null; for(let i=0;i<T.n;i++){ if(T.t[i]>T.start[5] && T.refr[i]==='none'){ relEnd=T.t[i]; break; } }
+  let hypA=null,hypB=null; for(let i=0;i<T.n;i++){ if(T.step[i]===5 && T.V[i]<-71){ if(hypA===null) hypA=T.t[i]; hypB=T.t[i]; } }
+  T.m = { stim:1.0, thresh:T.start[3], peak:T.start[4], reset:T.start[5], rest:T.start[6], tMin:T.t[iMin], vMin:T.V[iMin], relEnd: relEnd||T.start[6], hypA, hypB };
+  return T;
+}
+const TR = buildTrace();
+const idxAt = t => clamp(Math.round(t/TR.dt)-1, 0, TR.n-1);
+const REG = {out:[0.10,0.34], in:[0.66,0.88]};
+class Scene{
+  constructor(cv, proteins, opts={}){
+    this.cv=cv; this.proteins=proteins; this.opts=opts; this.ions=[]; this.acc={}; this.queue=[]; this.pumpT=0; this.pumpFlash=0;
+    this.resetIons();
+  }
+  mk(type, side, x){ const r=REG[side]; return {type, side, x: x ?? (0.03+Math.random()*0.94), y: r[0]+Math.random()*(r[1]-r[0]), vx:0, vy:0, path:null, dest:null}; }
+  resetIons(){
+    this.ions=[]; this.acc={}; this.queue=[];
+    const add=(t,s,n)=>{ for(let i=0;i<n;i++) this.ions.push(this.mk(t,s)); };
+    add('na','out',20); add('cl','out',11); add('k','out',3);
+    add('k','in',18); add('pr','in',6); add('na','in',3); add('cl','in',2);
+  }
+  launch(type, from, px){
+    const to = from==='out'?'in':'out';
+    const mouthY = from==='out'?0.35:0.65;
+    let best=null, bd=1e9;
+    for(const o of this.ions){ if(o.type===type && o.side===from && !o.path){ const d=Math.abs(o.x-px)+Math.abs(o.y-mouthY)*0.6; if(d<bd){bd=d;best=o;} } }
+    if(!best || bd>0.6){ best=this.mk(type, from, clamp(px+(Math.random()<.5?-.2:.2),0.03,0.97)); this.ions.push(best); }
+    const r = REG[to];
+    best.path = [{x:px,y:from==='out'?0.36:0.64},{x:px,y:from==='out'?0.64:0.36},{x:clamp(px+(Math.random()-.5)*0.32,0.03,0.97), y:r[0]+Math.random()*(r[1]-r[0])}];
+    best.dest = to;
+  }
+  update(dt, st){
+    for(const p of this.proteins){
+      let rate=0, type=null, from=null;
+      const RT = st.rates || {na:11,k:11,cl:7};
+      if(p.type==='na'){ rate = st.na==='open'?RT.na:0; type='na'; from='out'; }
+      else if(p.type==='k'){ rate = RT.k*st.k; type='k'; from='in'; }
+      else if(p.type==='cl'){ rate = st.cl?RT.cl:0; type='cl'; from='out'; }
+      else if(p.type==='pump'){
+        this.pumpT += dt*(st.pumpRate||0);
+        if(this.pumpT>=1){ this.pumpT-=1; this.pumpFlash=1;
+          for(let j=0;j<3;j++) this.queue.push({type:'na',from:'in',x:p.x+(j-1)*0.01,delay:j*0.12});
+          for(let j=0;j<2;j++) this.queue.push({type:'k',from:'out',x:p.x+(j-.5)*0.01,delay:0.1+j*0.12});
+        }
+        continue;
+      }
+      this.acc[p.type]=(this.acc[p.type]||0)+rate*(st.fluxDt ?? dt);
+      while(this.acc[p.type]>=1){ this.acc[p.type]-=1; this.launch(type,from,p.x+(Math.random()-.5)*0.006); }
+    }
+    for(const q of this.queue){ q.delay-=dt; if(q.delay<=0){ this.launch(q.type,q.from,q.x); q.done=true; } }
+    this.queue = this.queue.filter(q=>!q.done);
+    this.pumpFlash = Math.max(0,this.pumpFlash-dt*1.1);
+
+    for(const o of this.ions){
+      if(o.path){
+        const tg=o.path[0], dx=tg.x-o.x, dy=tg.y-o.y, d=Math.hypot(dx,dy);
+        const sp=(o.path.length===1?0.22:0.42)*dt;
+        if(d<=sp){ o.x=tg.x; o.y=tg.y; o.path.shift(); if(!o.path.length){ o.path=null; o.side=o.dest; o.vx=0; o.vy=0; } }
+        else { o.x+=dx/d*sp; o.y+=dy/d*sp; }
+      } else {
+        const m = o.type==='pr'?0.35:1;
+        o.vx += (Math.random()-.5)*0.9*dt*m; o.vy += (Math.random()-.5)*0.9*dt*m;
+        o.vx*=0.985; o.vy*=0.985;
+        const sp=Math.hypot(o.vx,o.vy), mx=0.06*m; if(sp>mx){ o.vx*=mx/sp; o.vy*=mx/sp; }
+        o.x+=o.vx*dt; o.y+=o.vy*dt;
+        const r=REG[o.side];
+        if(o.x<0.02){o.x=0.02;o.vx=Math.abs(o.vx);} if(o.x>0.98){o.x=0.98;o.vx=-Math.abs(o.vx);}
+        if(o.y<r[0]){o.y=r[0];o.vy=Math.abs(o.vy);} if(o.y>r[1]){o.y=r[1];o.vy=-Math.abs(o.vy);}
+      }
+    }
+    // keep populations tidy
+    const counts={};
+    for(const o of this.ions){ if(!o.path){ const key=o.type+o.side; counts[key]=(counts[key]||0)+1; } }
+    for(const key in counts){ if(counts[key]>32){ const i=this.ions.findIndex(o=>!o.path && o.type+o.side===key); if(i>=0) this.ions.splice(i,1); } }
+  }
+  draw(st){
+    const {ctx,W,H} = setupCanvas(this.cv);
+    const mTop=0.40*H, mBot=0.60*H;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#eaf4fb'; ctx.fillRect(0,0,W,mTop);
+    ctx.fillStyle='#fdf2e3'; ctx.fillRect(0,mBot,W,H-mBot);
+    // phospholipid bilayer
+    ctx.fillStyle='#f6e7b9'; ctx.fillRect(0,mTop,W,mBot-mTop);
+    const hr = Math.max(3.2,(mBot-mTop)*0.11);
+    ctx.strokeStyle='#d9c48a'; ctx.lineWidth=1.2;
+    for(let x=hr; x<W; x+=hr*2.15){
+      ctx.beginPath(); ctx.moveTo(x-1,mTop+hr); ctx.lineTo(x-1,(mTop+mBot)/2-2); ctx.moveTo(x+1,mTop+hr); ctx.lineTo(x+1,(mTop+mBot)/2-2);
+      ctx.moveTo(x-1,mBot-hr); ctx.lineTo(x-1,(mTop+mBot)/2+2); ctx.moveTo(x+1,mBot-hr); ctx.lineTo(x+1,(mTop+mBot)/2+2); ctx.stroke();
+    }
+    ctx.fillStyle='#e8b04a';
+    for(let x=hr; x<W; x+=hr*2.15){ ctx.beginPath(); ctx.arc(x,mTop+hr,hr,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(x,mBot-hr,hr,0,7); ctx.fill(); }
+
+    // charges along membrane (local: flip spreads out from the Na+ channel)
+    const naP = this.proteins.find(p=>p.type==='na');
+    const N=20, flip=clamp((st.V+70)/90,0,1), hyper=clamp((-70-st.V)/14,0,1);
+    const gx=this.opts.gradX;
+    const pos=[]; for(let i=0;i<N;i++){ const x=(i+0.5)/N; if(this.proteins.some(p=>Math.abs(p.x-x)<0.055)) continue; if(gx && Math.abs(gx-x)<0.05) continue; pos.push(x); }
+    const ranked=[...pos].sort((a,b)=>Math.abs(a-naP.x)-Math.abs(b-naP.x));
+    const nFlip=Math.round(flip*pos.length);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    pos.forEach(x=>{
+      const flipped = ranked.indexOf(x) < nFlip;
+      const sz = 15 + hyper*5;
+      ctx.font=`900 ${sz}px system-ui,sans-serif`;
+      ctx.fillStyle = flipped?COL.minus:COL.plus; ctx.fillText(flipped?'−':'+', x*W, mTop-10);
+      ctx.fillStyle = flipped?COL.plus:COL.minus; ctx.fillText(flipped?'+':'−', x*W, mBot+10);
+    });
+
+    this._labels=[];
+    const halo=(txt,x,y)=>{ ctx.save(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.restore(); ctx.fillText(txt,x,y); };
+    this._halo=halo;
+    // concentration-gradient arrows (which way each ion "wants" to go)
+    if(gx){
+      const arrow=(x,y1,y2,color,txt,txtY)=>{
+        ctx.save(); ctx.globalAlpha=0.32; ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=7; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,y2-(y2>y1?10:-10)); ctx.stroke();
+        const d=y2>y1?1:-1; ctx.beginPath(); ctx.moveTo(x-11,y2-d*14); ctx.lineTo(x+11,y2-d*14); ctx.lineTo(x,y2+d*2); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha=0.9; ctx.font='800 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,txtY); ctx.restore();
+      };
+      arrow(gx*W-13, 0.20*H, 0.80*H, COL.na, 'Na⁺', 0.16*H);
+      arrow(gx*W+13, 0.80*H, 0.20*H, COL.k, 'K⁺', 0.85*H);
+    }
+    // graded potential sliding toward the hillock (Step 2)
+    if(st.stimProg!=null){
+      const naX=naP.x*W, x=lerp(-20,naX,clamp(st.stimProg,0,1)), y=mBot+16;
+      const g=ctx.createRadialGradient(x,y,2,x,y,46); g.addColorStop(0,'rgba(255,210,63,.85)'); g.addColorStop(1,'rgba(255,210,63,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,46,0,7); ctx.fill();
+      ctx.fillStyle='#8a6a00'; ctx.font='800 13px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('+ + +', x, y);
+      this._labels.push(()=>{ ctx.fillStyle='#7a5c00'; ctx.font='800 11.5px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; halo('⚡ graded potential from the dendrites →', 12, y+30); });
+    }
+    // proteins
+    for(const p of this.proteins) this.drawProtein(ctx,W,H,p,st);
+
+    // ions (free first, then moving on top)
+    const R = clamp(W*0.0125,7,11);
+    const drawIon=o=>{
+      const x=o.x*W, y=o.y*H, r=o.type==='pr'?R*1.45:R;
+      ctx.fillStyle=COL[o.type];
+      if(o.type==='pr'){ rr(ctx,x-r*1.2,y-r*0.8,r*2.4,r*1.6,r*0.6); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+      ctx.fillStyle='#fff'; ctx.font=`700 ${Math.round(r*0.95)}px system-ui,sans-serif`;
+      ctx.fillText(o.type==='na'?'Na':o.type==='k'?'K':o.type==='cl'?'Cl':'Pr⁻', x, y+0.5);
+    };
+    this.ions.filter(o=>!o.path).forEach(drawIon);
+    this.ions.filter(o=>o.path).forEach(o=>{ ctx.save(); ctx.shadowColor=COL[o.type]; ctx.shadowBlur=10; drawIon(o); ctx.restore(); });
+    this._labels.forEach(f=>f());
+    ctx.fillStyle='#4a6378'; ctx.font='700 11.5px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillText(this.opts.outLabel||'OUTSIDE', 12, 20);
+    ctx.fillText(this.opts.inLabel||'INSIDE', 12, H-10);
+  }
+  drawProtein(ctx,W,H,p,st){
+    const cx=p.x*W, top=0.355*H, bot=0.645*H, sw=clamp(W*0.032,15,26);
+    const hl = (st.highlight||[]).includes(p.type);
+    const label=(txt,color)=>this._labels.push(()=>{
+      ctx.font='700 11.5px system-ui,sans-serif'; const tw=ctx.measureText(txt).width+12;
+      ctx.fillStyle='rgba(255,255,255,.93)'; rr(ctx,cx-tw/2,top-25,tw,18,9); ctx.fill();
+      ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,cx,top-16);
+    });
+    const glow=()=>{ if(hl){ ctx.shadowColor='#f0c428'; ctx.shadowBlur=18; } };
+    if(p.type==='pump'){
+      ctx.save(); if(st.pumpPaused) ctx.globalAlpha=0.4;
+      const w=clamp(W*0.085,40,70), sq=1+0.07*Math.sin(this.pumpFlash*Math.PI*3);
+      ctx.save(); glow();
+      ctx.fillStyle=COL.pump; rr(ctx,cx-w/2*sq,top-4,w*sq,bot-top+8,14); ctx.fill(); ctx.restore();
+      if(hl){ ctx.strokeStyle='#f0c428'; ctx.lineWidth=3; rr(ctx,cx-w/2*sq,top-4,w*sq,bot-top+8,14); ctx.stroke(); }
+      ctx.fillStyle='#fff'; ctx.font='800 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('3 Na⁺ ↑',cx,(top+bot)/2-8); ctx.fillText('2 K⁺ ↓',cx,(top+bot)/2+8);
+      if(this.pumpFlash>0){
+        const a=this.pumpFlash, y=bot+18;
+        ctx.globalAlpha=Math.min(1,a*1.4);
+        ctx.fillStyle='#f0c428'; rr(ctx,cx-24,y-9,48,18,9); ctx.fill();
+        ctx.fillStyle='#3a2c00'; ctx.font='800 10.5px system-ui,sans-serif';
+        ctx.fillText(a>0.5?'ATP':'ADP + P',cx,y+0.5); ctx.globalAlpha=1;
+      }
+      ctx.restore();
+      if(st.pumpPaused){ this._labels.push(()=>{ ctx.save(); ctx.font='700 10.5px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#2f8579';
+        this._halo('❚❚ runs in the background', cx, bot+20); ctx.restore(); }); }
+      label(p.label||'Na⁺/K⁺ pump', '#2f8579');
+      return;
+    }
+    let open=0, color, dark;
+    if(p.type==='na'){ open = st.na==='closed'?0:1; color='#b9a8ef'; dark=COL.na; }
+    if(p.type==='k'){ open = st.k; color='#f8c79a'; dark=COL.k; }
+    if(p.type==='cl'){ open = st.cl?1:0; color='#9edcbd'; dark=COL.cl; }
+    const gap = lerp(sw*0.28, sw*1.05, open);
+    ctx.save(); glow();
+    ctx.fillStyle=color; ctx.strokeStyle=dark; ctx.lineWidth=2;
+    rr(ctx,cx-gap/2-sw,top,sw,bot-top,8); ctx.fill(); ctx.stroke();
+    rr(ctx,cx+gap/2,top,sw,bot-top,8); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if(hl){ ctx.strokeStyle='#f0c428'; ctx.lineWidth=3; rr(ctx,cx-gap/2-sw-3,top-3,gap+sw*2+6,bot-top+6,10); ctx.stroke(); }
+    ctx.fillStyle=dark;
+    if(p.type==='na'){
+      // activation gate (outer)
+      if(open<0.5){ ctx.fillRect(cx-gap/2-2,top+3,gap+4,6); }
+      else { ctx.fillRect(cx-gap/2-sw*0.2-3, top-8, 6, 12); }
+      // inactivation "ball and chain" (inner)
+      const anchorX=cx+gap/2+sw*0.5, anchorY=bot;
+      const inact = st.na==='inactivated';
+      const bx = inact? cx : anchorX+sw*0.15, by = inact? bot-4 : bot+16, br = inact? Math.max(gap*0.55,5): 5;
+      ctx.strokeStyle=dark; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(anchorX,anchorY); ctx.quadraticCurveTo(anchorX+4,(anchorY+by)/2+6,bx,by); ctx.stroke();
+      ctx.fillStyle = inact?'#b42c2c':dark; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill();
+      if(hl){
+        this._labels.push(()=>{
+          ctx.save(); ctx.font='700 10px system-ui,sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='#4b3a91';
+          const lx=cx-gap/2-sw-6;
+          const h=this._halo;
+          h('activation', lx, top+8); h('gate', lx, top+19);
+          ctx.fillStyle=inact?'#b42c2c':'#4b3a91'; h('inactivation', lx, bot+4); h(inact?'gate: PLUGGED':'gate', lx, bot+15);
+          ctx.restore();
+        });
+      }
+      label(p.label||'Voltage-gated Na⁺', COL.na);
+    } else if(p.type==='k'){
+      const gx = cx-gap/2-2 + open*(gap+sw*0.6);
+      ctx.fillRect(gx - (1-open)*0, bot-9, Math.max(6,(gap+4)*(1-open)+6*open), 6);
+      if(hl){ this._labels.push(()=>{ ctx.save(); ctx.font='700 10px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#9a5300';
+        this._halo(open<0.05?'gate shut':open>0.95?'gate open':(st.kClosing?'closing slowly…':'opening…'), cx+gap/2+sw+6, bot-6); ctx.restore(); }); }
+      label(p.label||'Voltage-gated K⁺', COL.k);
+    } else {
+      if(open<0.5) ctx.fillRect(cx-gap/2-2,(top+bot)/2-3,gap+4,6);
+      label(p.label||'Cl⁻ channel', COL.cl);
+    }
+  }
+}
+
+
+function drawGraph(cv, o){
+  const {ctx,W,H} = setupCanvas(cv);
+  const padL=50, padR=14, padT=o.padT??30, padB=26;
+  const t0=o.t0||0, t1=o.t1, vMax=40, vMin=-92;
+  const X=t=>padL+(t-t0)/(t1-t0)*(W-padL-padR);
+  const Y=v=>padT+(vMax-v)/(vMax-vMin)*(H-padT-padB);
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  (o.bands||[]).forEach(b=>{
+    if(b.b<=b.a) return;
+    ctx.fillStyle=b.color; ctx.fillRect(X(b.a),padT,X(b.b)-X(b.a),H-padT-padB);
+    if(b.label && X(b.b)-X(b.a)>18){ ctx.save(); ctx.fillStyle=b.textColor||'#555'; ctx.font='700 10.5px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+      const mid=(X(b.a)+X(b.b))/2; b.label.split('\n').forEach((ln,i)=>ctx.fillText(ln,mid,padT+4+i*12)); ctx.restore(); }
+  });
+  const lines=[{v:30,t:'+30'},{v:0,t:'0'},{v:-55,t:'−55',c:'#8a5cc7',d:[6,4]},{v:-70,t:'−70',c:'#5b9bd5',d:[2,4]},{v:-90,t:'−90'}].concat(o.extraLines||[]);
+  ctx.font='12px system-ui,sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+  lines.forEach(l=>{
+    ctx.strokeStyle=l.c||'#d9e1e8'; ctx.lineWidth=l.c?1.6:1; ctx.setLineDash(l.d||[]);
+    ctx.beginPath(); ctx.moveTo(padL,Y(l.v)); ctx.lineTo(W-padR,Y(l.v)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=l.c||'#6b7884'; ctx.fillText(l.t,padL-6,Y(l.v));
+    if(l.note){ ctx.textAlign='right'; ctx.font='600 10.5px system-ui,sans-serif'; ctx.fillText(l.note,W-padR-4,Y(l.v)-8); ctx.font='12px system-ui,sans-serif'; ctx.textAlign='right'; }
+  });
+  if(o.labels!==false){
+    ctx.fillStyle='#8a5cc7'; ctx.font='600 10.5px system-ui,sans-serif'; ctx.textAlign='right'; ctx.fillText('threshold',W-padR-4,Y(-55)-8);
+    ctx.fillStyle='#5b9bd5'; ctx.fillText('rest',W-padR-4,Y(-70)+9);
+  }
+  ctx.strokeStyle='#6b7884'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(padL,padT-4); ctx.lineTo(padL,H-padB); ctx.lineTo(W-padR,H-padB); ctx.stroke();
+  ctx.fillStyle='#6b7884'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText(o.xLabel||'time →',(padL+W)/2,H-padB+7);
+  ctx.save(); ctx.translate(12,(padT+H-padB)/2); ctx.rotate(-Math.PI/2); ctx.textBaseline='middle'; ctx.fillText('mV',0,0); ctx.restore();
+  if(o.highlight){ ctx.fillStyle='rgba(31,157,97,.22)'; const a=X(o.highlight[0]), b=X(o.highlight[1]); ctx.fillRect(a,padT,Math.max(3,b-a),H-padT-padB); }
+  // trace
+  const ts=o.ts, vs=o.vs, upto=o.upto??(ts.length-1);
+  ctx.strokeStyle=o.color||'#e7a91c'; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.beginPath();
+  let started=false;
+  for(let i=0;i<=upto;i+=(o.stride||2)){ if(ts[i]<t0) continue; const x=X(ts[i]), y=Y(clamp(vs[i],vMin,vMax)); if(!started){ctx.moveTo(x,y);started=true;} else ctx.lineTo(x,y); }
+  if(upto>=0 && ts[upto]>=t0) ctx.lineTo(X(ts[upto]),Y(clamp(vs[upto],vMin,vMax)));
+  ctx.stroke();
+  if(o.dot && upto>=0){ ctx.fillStyle='#16222d'; ctx.beginPath(); ctx.arc(X(ts[upto]),Y(clamp(vs[upto],vMin,vMax)),5.5,0,7); ctx.fill(); }
+  (o.marks||[]).forEach(m=>{
+    const x=X(m.t)+(m.dx||0), y=Y(m.v)+(m.dy||0);
+    ctx.fillStyle='#0b4f7c'; ctx.beginPath(); ctx.arc(x,y,10,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='800 12px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(m.n,x,y+0.5);
+  });
+  (o.stimMarks||[]).forEach(s=>{ const x=X(s.t); ctx.font='16px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText('⚡',x,H-padB-2); });
+  if(o.marker){ const x=X(o.marker.t), y=Y(clamp(o.marker.v,vMin,vMax)); ctx.strokeStyle=o.marker.color||'#16222d'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,8,0,7); ctx.stroke(); ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,H-padB); ctx.stroke(); ctx.setLineDash([]); }
+  return {X,Y,padL,padR,padT,padB,W,H,t0,t1};
+}
+
+
+const STEP_NAMES = ['','Rest','Stimulus','Depolarization','Repolarization','Undershoot','Back to Rest'];
+const STEPS = {
+  1:{tag:'Step 1 · Rest', title:'The neuron is polarized', items:[
+      'At rest, the membrane potential is <b>−70 mV</b>. The inside is negative compared with the outside.',
+      'Lots of <b>negatively charged proteins (Pr⁻)</b> are trapped inside the cell.',
+      'There is a lot of <b>Na⁺ outside</b> and a lot of <b>K⁺ inside</b>. There is also a lot of <b>Cl⁻ outside</b>.',
+      'Both voltage-gated channels are <b>closed</b>. The Na⁺/K⁺ pump keeps working to hold these gradients in place.'],
+    focus:'Look at the membrane: <b>+</b> charges line the outside and <b>−</b> charges line the inside. That is what "polarized" means.'},
+  2:{tag:'Step 2 · Stimulus', title:'A graded potential reaches the hillock', items:[
+      'A stimulus is received at the <b>dendrites</b>, and a small change in charge spreads to the axon hillock.',
+      'A stimulus can be <b>positive</b> (excitatory: positive ions in, which raises the potential) or <b>negative</b> (inhibitory, such as Cl⁻ in, which lowers it).',
+      'This small change is a <b>graded potential</b>. Its size depends on how strong the stimulus is.'],
+    focus:'<b>Key focus:</b> threshold is <b>−55 mV</b>. If the hillock reaches −55 mV, an action potential fires. If it doesn\'t, <b>nothing happens</b>. This is the <b>all-or-none principle</b>.'},
+  3:{tag:'Step 3 · Depolarization', title:'Na⁺ rushes in', items:[
+      'At <b>−55 mV</b>, the <b>voltage-gated Na⁺ channels</b> open.',
+      'Na⁺ floods <b>into</b> the cell, moving down its concentration gradient toward the negative inside.',
+      'The inside becomes <b>positive</b>. Watch the charges flip on the local membrane, starting at the open channel.',
+      'The potential shoots up to about <b>+30 mV</b>.'],
+    focus:'<b>Absolute refractory period begins.</b> The Na⁺ channels are already open, so a second AP is <b>absolutely impossible</b> right now.', fClass:'abs'},
+  4:{tag:'Step 4 · Repolarization', title:'K⁺ flows out', items:[
+      'At <b>+30 mV</b>, the Na⁺ channels close. Their <b>inactivation gate</b> (the "ball") plugs the channel.',
+      'The <b>voltage-gated K⁺ channels open</b>, and K⁺ flows <b>out</b> of the cell.',
+      'With positive charge leaving, the inside becomes <b>negative again</b>.'],
+    focus:'<b>Still absolute refractory.</b> The inactivated Na⁺ channels <b>cannot open</b>, no matter how strong the stimulus. They have to reset at −70 mV first.', fClass:'abs'},
+  5:{tag:'Step 5 · The Undershoot', title:'Hyperpolarization', items:[
+      'At <b>−70 mV</b>, the K⁺ channels <b>start</b> to close, but they are <b>slow</b>.',
+      'Extra K⁺ keeps leaking out, so the potential drops <b>below −70 mV</b>. This is hyperpolarization.',
+      'At −70 mV, the Na⁺ channels <b>reset (reactivate)</b>. They are closed but ready to open again.',
+      'This is why the Na⁺ channels <b>don\'t</b> reopen when the potential passes −55 mV on the way down: they were still inactivated.'],
+    focus:'<b>Relative refractory period.</b> An AP is possible but <b>relatively more difficult</b>. It takes a <b>stronger-than-normal</b> stimulus, because the membrane starts farther from −55 mV and K⁺ is still leaving.', fClass:'rel'},
+  6:{tag:'Step 6 · Back to Rest', title:'The pump restores the gradients', items:[
+      'The <b>Na⁺/K⁺ ATPase pump</b> moves <b>3 Na⁺ out</b> and <b>2 K⁺ in</b> each cycle.',
+      'This is <b>active transport</b>. It pushes ions <i>against</i> their gradients, so it requires <b>ATP</b>.',
+      'The original concentrations of Na⁺ and K⁺ are restored, and the neuron is <b>polarized</b> at −70 mV again, ready to fire.'],
+    focus:'Only a <b>tiny fraction</b> of the cell\'s ions cross the membrane in a single AP. The pump runs <b>all the time</b>, which is how a neuron can fire over and over.'}
+};
+const LOOK = {
+  1:'+ charges along the outside, − along the inside, and both voltage-gated channels shut tight.',
+  2:'the graded potential sliding toward the hillock. Does the graph reach the purple threshold line?',
+  3:'the activation gate swinging open and Na⁺ pouring in. The charges flip starting right at the channel.',
+  4:'the red "ball" plugging the Na⁺ channel while the K⁺ gate opens and K⁺ streams out.',
+  5:'the K⁺ gate creeping shut. Because it\'s slow, the curve dips below the blue rest line.',
+  6:'the pump cycling: 3 Na⁺ out, 2 K⁺ in, and ATP turning into ADP each time.'
+};
+const HIGHLIGHT = {1:[],2:[],3:['na'],4:['na','k'],5:['k'],6:['pump']};
+const TARGET_SEC = {1:3.5,2:4,3:5,4:5,5:6.5,6:5};
+const RATE = {}; for(let s=1;s<=6;s++) RATE[s]=(TR.end[s]-TR.start[s])/TARGET_SEC[s];
+/* =====================================================================
+   SHARED LABELS
+===================================================================== */
+const PH = {1:'#5b9bd5',2:'#e6a700',3:'#7a5cd6',4:'#ef8a2f',5:'#a0632a',6:'#2f8579'};
+function stateAt(i){ return {V:TR.V[i], na:TR.na[i], k:TR.k[i], kT:TR.kT[i], step:TR.step[i], refr:TR.refr[i]}; }
+function kLabel(st){
+  if(st.k<0.03) return ['Closed',''];
+  if(st.kT===1 && st.k<0.85) return ['Opening…','open'];
+  if(st.kT===1) return ['OPEN: K⁺ flowing out','open'];
+  return ['Closing… slowly! K⁺ still leaving','slow'];
+}
+function naLabel(st){
+  if(st.na==='open') return ['OPEN: Na⁺ flowing in','open'];
+  if(st.na==='inactivated') return ['INACTIVATED: can\'t open','inact'];
+  return ['Closed (ready)',''];
+}
+function setChip(el, [txt,cls]){ if(el.textContent!==txt){ el.textContent=txt; el.className='chip '+cls; } }
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip = h => String(h).replace(/<[^>]+>/g,'');
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* =====================================================================
+   1 · STEP BY STEP
+===================================================================== */
+const memScene = new Scene($('#memCanvas'), [{type:'na',x:0.22},{type:'k',x:0.47},{type:'pump',x:0.78}], {gradX:0.625, outLabel:'OUTSIDE THE CELL (EXTRACELLULAR FLUID)', inLabel:'INSIDE THE AXON HILLOCK (CYTOPLASM)'});
+const A = {tf:0, playing:false, stopT:TR.end[1], speed:1, lastStep:0, hold:0, geo:null, all:false};
+const EVENTS = [
+  {t:TR.m.thresh, txt:'<span class="ev">−55 mV · threshold!</span> Voltage-gated Na⁺ channels OPEN'},
+  {t:TR.m.peak,   txt:'<span class="ev">+30 mV · peak</span> Na⁺ channels inactivate · K⁺ channels open'},
+  {t:TR.m.reset,  txt:'<span class="ev">−70 mV</span> Na⁺ channels reset · K⁺ channels start closing (slowly)'},
+  {t:TR.m.rest,   txt:'<span class="ev">Back at rest</span> The pump restores the gradients'}
+];
+let toastTimer=null;
+function toast(html){ const el=$('#toast'); el.innerHTML=html; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
+const curIdx = () => idxAt(A.tf);
+const curStep = () => A.tf<=TR.start[2] ? 1 : TR.step[curIdx()];
+const atEnd = () => A.tf >= TR.end[curStep()]-1e-6;
+
+// step strip
+$('#steps').innerHTML = [1,2,3,4,5,6].map(s=>`<button type="button" class="st" data-s="${s}" style="--pc:${PH[s]}" aria-label="Step ${s}: ${STEP_NAMES[s]}"><span class="n">${s}</span><span class="lbl">${STEP_NAMES[s]}</span><i></i></button>`).join('');
+$('#steps').querySelectorAll('.st').forEach(b=>b.addEventListener('click',()=>goToStep(+b.dataset.s)));
+
+let prevDone={};
+const PRED = {
+  1:{q:'At rest, which side of the membrane is more negative?', o:['The inside','The outside','Neither: the charges are balanced'], a:0, x:'The inside. Negatively charged proteins (Pr⁻) are trapped inside, so the hillock rests at −70 mV.'},
+  2:{q:'A stimulus is heading for the axon hillock. What has to happen for an action potential to fire?', o:['The hillock has to reach −55 mV','The hillock has to reach +30 mV','The Na⁺/K⁺ pump has to stop first'], a:0, x:'Threshold is −55 mV. If the graded potential gets the hillock there, the AP fires. If not, nothing happens.'},
+  3:{q:'The voltage-gated Na⁺ channels are about to open. Which way will Na⁺ move?', o:['Into the cell','Out of the cell','It won\'t move'], a:0, x:'In. There\'s much more Na⁺ outside, and the inside is negative, so Na⁺ rushes in.'},
+  4:{q:'At +30 mV, the K⁺ channels open. What will happen to the charge inside the cell?', o:['It becomes more negative','It becomes more positive','It stays the same'], a:0, x:'K⁺ is positive. When it leaves, the inside loses positive charge and becomes negative again.'},
+  5:{q:'The K⁺ channels are slow to close. What will that do to the voltage?', o:['Dip below −70 mV','Stop at −55 mV','Jump back to +30 mV'], a:0, x:'Extra K⁺ leaks out before the channels finish closing, so the voltage undershoots below −70 mV.'},
+  6:{q:'Which protein restores the original Na⁺ and K⁺ concentrations?', o:['The Na⁺/K⁺ pump','The K⁺ channels','The Na⁺ channels'], a:0, x:'The pump. It uses ATP to move 3 Na⁺ out and 2 K⁺ in.'}
+};
+const predSeen={}; let predStep=0, predOrder=null;
+function showPredict(s){
+  const P=PRED[s]; predStep=s; predOrder=shuffle(P.o.map((_,k)=>k));
+  $('#pq').textContent=P.q; $('#pf').textContent=''; $('#pgo').hidden=true; $('#pskip').hidden=false;
+  $('#po').innerHTML=predOrder.map(k=>`<button type="button" data-k="${k}">${esc(P.o[k])}</button>`).join('');
+  $('#po').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const k=+b.dataset.k, ok=k===P.a;
+    $('#po').querySelectorAll('button').forEach(bb=>{ bb.disabled=true; if(+bb.dataset.k===P.a) bb.classList.add('right'); });
+    if(!ok) b.classList.add('wrong');
+    $('#pf').innerHTML=`<b>${ok?'Good prediction!':'Not quite.'}</b> ${esc(P.x)}`;
+    $('#pskip').hidden=true; $('#pgo').hidden=false; $('#pgo').focus();
+  }));
+  $('#predict').hidden=false;
+}
+function predictOpen(){ return !$('#predict').hidden; }
+function continueStep(){
+  const s=predStep; $('#predict').hidden=true; predSeen[s]=true;
+  A.playing=true; const ev=EVENTS.find(e=>Math.abs(e.t-TR.start[s])<1e-9); if(ev){ toast(ev.txt); A.hold=0.9; }
+}
+$('#pgo').addEventListener('click',continueStep); $('#pskip').addEventListener('click',continueStep);
+$('#pred1').addEventListener('click',()=>{ const s=curStep(); goToStep(s,false); showPredict(s); });
+function goToStep(s, autoplay=true){
+  $('#predict').hidden=true;
+  s=clamp(s,1,6);
+  if(s===1) memScene.resetIons();
+  if(s<curStep()) prevDone={};
+  A.tf=TR.start[s]; A.stopT=TR.end[s]; A.playing=autoplay; A.all=false; A.hold=0;
+  stepUI(true);
+  if(autoplay && $('#pred').checked && !predSeen[s]){ A.playing=false; showPredict(s); save(); return; }
+  const ev=EVENTS.find(e=>Math.abs(e.t-TR.start[s])<1e-9);
+  if(ev && autoplay){ toast(ev.txt); A.hold=0.9; }
+  save();
+}
+function playAll(){ $('#predict').hidden=true; memScene.resetIons(); prevDone={}; A.tf=0; A.stopT=TR.tEnd; A.all=true; A.playing=true; A.hold=0; stepUI(true); }
+function speak(){
+  try{ if(!('speechSynthesis' in window)) return; const d=STEPS[curStep()];
+    const txt=strip(d.title+'. '+d.items.join(' ')+' '+d.focus)
+      .replace(/Na⁺/g,'sodium').replace(/K⁺/g,'potassium').replace(/Cl⁻/g,'chloride').replace(/Pr⁻/g,'negative proteins')
+      .replace(/−(\d)/g,'negative $1').replace(/\+(\d)/g,'positive $1').replace(/mV/g,'millivolts').replace(/AP/g,'action potential').replace(/ATP/g,'A T P');
+    const u=new SpeechSynthesisUtterance(txt); u.rate=0.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stepUI(force){
+  const s=curStep();
+  if(s===A.lastStep && !force) return;
+  A.lastStep=s; const d=STEPS[s];
+  $('#phs').textContent=`Step ${s} · ${STEP_NAMES[s]}`; $('#phs').style.setProperty('--pc',PH[s]);
+  $('#cnt').textContent=`Step ${s} of 6`;
+  $('#ttl').textContent=d.title;
+  $('#say').innerHTML=`<ul>${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const l=$('#lnk'); l.innerHTML=d.focus; l.className='link '+(d.fClass||'');
+  $('#steps').querySelectorAll('.st').forEach((b,j)=>{ b.classList.toggle('on',j+1===s); b.classList.toggle('done',j+1<s); b.setAttribute('aria-current',j+1===s?'step':'false'); });
+  $('#back').disabled = s===1; $('#next').disabled = s===6;
+  if($('#auto').checked) speak(); else { try{ speechSynthesis.cancel(); }catch(e){} }
+  lastSide='';
+}
+// side panel: checklists that tick as things happen
+const IONS = [
+  {t:'Na⁺ flows IN', sub:'voltage-gated Na⁺ channels', done:()=>A.tf>=TR.m.thresh+0.03, act:st=>st.na==='open'},
+  {t:'K⁺ flows OUT', sub:'voltage-gated K⁺ channels', done:()=>A.tf>=TR.m.peak+0.08, act:st=>st.k>0.03},
+  {t:'3 Na⁺ out, 2 K⁺ in', sub:'Na⁺/K⁺ pump · uses ATP', done:()=>A.tf>=TR.m.rest+0.4, act:()=>curStep()===6}
+];
+const CHECKS = [
+  {t:'Stimulus arrives', sub:'graded potential', done:()=>A.tf>=TR.m.stim+0.02},
+  {t:'Threshold: −55 mV', sub:'at the axon hillock', done:()=>A.tf>=TR.m.thresh},
+  {t:'Peak: +30 mV', done:()=>A.tf>=TR.m.peak},
+  {t:'Below −70 mV', sub:'undershoot', done:()=>A.tf>=TR.m.hypA},
+  {t:'Back to rest', sub:'−70 mV, polarized', done:()=>A.tf>=TR.m.rest}
+];
+let lastSide='';
+function sideUI(st){
+  const s=curStep();
+  const row=(o,id)=>{ const d=o.done(), a=!d && o.act && o.act(st), isNew=d && prevDone[id]===false; prevDone[id]=d;
+    return {k:(d?1:a?2:0), h:`<li class="${d?'done':''}${a?' act':''}${isNew?' new':''}"><span class="box">${d?'✓':''}</span><b>${o.t}${o.sub?` <small>${o.sub}</small>`:''}</b></li>`}; };
+  const ir=IONS.map((o,j)=>row(o,'i'+j)), cr=CHECKS.map((o,j)=>row(o,'c'+j));
+  const ref = st.refr==='abs' ? ['abs','🚫 Absolute refractory: another AP is impossible'] : st.refr==='rel' ? ['rel','⚠ Relative refractory: needs a stronger stimulus'] : ['ok','✓ Ready to fire'];
+  const na=naLabel(st), k=kLabel(st), pump = s===6 ? ['Working hard (uses ATP)','busy'] : (s>=2&&s<=5) ? ['Paused in this animation','slow'] : ['Running (always on)','busy'];
+  const trk = `<h3>Refractory status</h3><div class="refbar ${ref[0]}">${ref[1]}</div>
+    <h3>Proteins right now</h3>
+    <div class="prow"><span style="color:var(--na);font-weight:700">Na⁺ channel</span><span class="chip ${na[1]}">${na[0]}</span></div>
+    <div class="prow"><span style="color:var(--k);font-weight:700">K⁺ channel</span><span class="chip ${k[1]}">${k[0]}</span></div>
+    <div class="prow"><span style="color:#2f8579;font-weight:700">Na⁺/K⁺ pump</span><span class="chip ${pump[1]}">${pump[0]}</span></div>
+    ${(s>=2&&s<=5)?'<p style="font-size:12.5px;color:var(--soft);margin:2px 0 6px;line-height:1.3">The pump is paused during Steps 2–5 so the channels are easier to follow. In a real neuron it keeps running in the background the whole time.</p>':''}
+    <div class="watch">👀 <b>Watch for:</b> ${LOOK[s]}</div>`;
+  const key = ir.map(r=>r.k).join('')+cr.map(r=>r.k).join('')+trk;
+  if(key===lastSide) return; lastSide=key;
+  $('#ionsL').innerHTML=ir.map(r=>r.h).join(''); $('#chkL').innerHTML=cr.map(r=>r.h).join(''); $('#trk').innerHTML=trk;
+}
+function syncPlay(){
+  const s=curStep(), end=atEnd() && !A.playing;
+  const ready = end && s<6 && !A.all;
+  $('#play').textContent = predictOpen() ? 'Skip ▶' : A.playing ? 'Pause' : ready ? 'Next ▶' : end ? 'Replay' : 'Play';
+  $('#play').classList.toggle('ready', ready);
+}
+$('#play').addEventListener('click',()=>{
+  if(predictOpen()){ continueStep(); return; }
+  if(A.playing){ A.playing=false; return; }
+  const s=curStep();
+  if(atEnd()){ if(A.all || s===6) goToStep(A.all?1:6); else goToStep(s+1); return; }
+  A.stopT = A.all ? TR.tEnd : TR.end[s]; A.playing=true;
+});
+$('#back').addEventListener('click',()=>goToStep(curStep()-1));
+$('#next').addEventListener('click',()=>goToStep(curStep()+1));
+$('#whole').addEventListener('click',playAll);
+$('#say1').addEventListener('click',speak);
+if(!('speechSynthesis' in window)){ $('#say1').hidden=true; $('#auto').closest('label').hidden=true; }
+$('#auto').addEventListener('change',e=>{ if(e.target.checked) speak(); else { try{ speechSynthesis.cancel(); }catch(e2){} } });
+$('#sp').addEventListener('input',e=>A.speed=+e.target.value);
+// tap / drag the graph to scrub
+(()=>{ const cv=$('#graphCanvas'); let down=false;
+  const seek=e=>{ if(!A.geo) return; const r=cv.getBoundingClientRect(), g=A.geo;
+    A.tf=clamp(g.t0+(e.clientX-r.left-g.padL)/(g.W-g.padL-g.padR)*(g.t1-g.t0),0,TR.tEnd); A.playing=false; A.all=false; A.hold=0; stepUI(false); };
+  cv.addEventListener('pointerdown',e=>{ down=true; try{cv.setPointerCapture(e.pointerId);}catch(_){} seek(e); });
+  cv.addEventListener('pointermove',e=>{ if(down) seek(e); });
+  cv.addEventListener('pointerup',()=>{ down=false; save(); }); cv.addEventListener('pointercancel',()=>down=false);
+})();
+// swipe on the animation to change step
+(()=>{ let sx=0,sy=0,t0=0; const f=$('#fig');
+  f.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; t0=Date.now(); },{passive:true});
+  f.addEventListener('touchend',e=>{ const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; if(Date.now()-t0<700 && Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) goToStep(curStep()+(dx<0?1:-1)); },{passive:true});
+})();
+
+function animatorFrame(dt){
+  const prevTf=A.tf;
+  if(A.playing){
+    if(A.hold>0) A.hold-=dt;
+    else {
+      const s=curStep();
+      let nt = A.tf + RATE[s]*A.speed*dt;
+      if(A.all){ const ev=EVENTS.find(e=>A.tf<e.t && nt>=e.t); if(ev){ nt=ev.t; toast(ev.txt); A.hold=0.9; } }
+      A.tf=nt;
+      if(A.tf>=A.stopT){ A.tf=A.stopT; A.playing=false;
+        if(!A.all && !$('#hold').checked && s<6){ goToStep(s+1); }
+        else save();
+      }
+    }
+  }
+  const fluxDt=Math.max(0,A.tf-prevTf);
+  const i=curIdx(), st=stateAt(i), s=curStep();
+  stepUI(false);
+  const b=$('#steps').querySelector('.st.on i'); if(b) b.style.width=clamp((A.tf-TR.start[s])/(TR.end[s]-TR.start[s]),0,1)*100+'%';
+  $('#meterV').textContent=fmtV(st.V);
+  const paused = s>=2 && s<=5;
+  memScene.proteins[2].label = paused ? 'Na⁺/K⁺ pump · paused here' : 'Na⁺/K⁺ pump';
+  const sceneSt={V:st.V, na:st.na, k:st.k, kClosing:st.kT===0, pumpRate:s===6?1.6:(paused?0:0.3), pumpPaused:paused, highlight:HIGHLIGHT[s],
+    fluxDt, rates:{na:45,k:s===4?20:s===5?3:5.5,cl:0}, stimProg: s===2 ? (A.tf-TR.start[2])/(TR.end[2]-TR.start[2]) : null};
+  memScene.update(dt, sceneSt); memScene.draw(sceneSt);
+  const m0=TR.m, bands=[];
+  if(A.tf>m0.thresh) bands.push({a:m0.thresh,b:Math.min(A.tf,m0.reset),color:'rgba(214,69,69,.16)',label:'ABSOLUTE',textColor:'#b42c2c'});
+  if(A.tf>m0.reset) bands.push({a:m0.reset,b:Math.min(A.tf,m0.relEnd),color:'rgba(240,196,40,.24)',label:'RELATIVE',textColor:'#8a6a00'});
+  const mk=[{n:1,t:0.5,v:-70,dy:-14,s:1},{n:2,t:m0.stim,v:-70,dy:17,s:2},{n:3,t:(m0.thresh+m0.peak)/2,v:-15,dx:-16,s:3},{n:4,t:m0.peak+0.45,v:-15,dx:15,s:4},{n:5,t:m0.tMin,v:m0.vMin,dy:15,s:5},{n:6,t:m0.rest+1.3,v:-70,dy:-14,s:6}];
+  A.geo = drawGraph($('#graphCanvas'), {ts:TR.t, vs:TR.V, upto:i, t1:TR.tEnd, bands, marks:mk.filter(o=>A.tf>=TR.start[o.s]-1e-9), dot:true, padT:16, xLabel:'time (ms) →   ·   tap or drag to jump'});
+  { const g=A.geo, c=$('#graphCanvas').getContext('2d'), s0=idxAt(TR.start[s]);
+    if(i>s0){ c.save(); c.strokeStyle=PH[s]; c.lineWidth=5; c.lineJoin='round'; c.lineCap='round'; c.beginPath();
+      for(let k=s0;k<=i;k+=2){ const x=g.X(TR.t[k]), y=g.Y(clamp(TR.V[k],-92,40)); k===s0?c.moveTo(x,y):c.lineTo(x,y); }
+      c.lineTo(g.X(TR.t[i]),g.Y(clamp(TR.V[i],-92,40))); c.stroke();
+      c.fillStyle='#16222d'; c.beginPath(); c.arc(g.X(TR.t[i]),g.Y(clamp(TR.V[i],-92,40)),5.5,0,7); c.fill(); c.restore(); } }
+  sideUI(st); syncPlay();
+}
+
+/* ---------- intro zoom (same idea as the chloroplast zoom) ---------- */
+{ let h=''; for(let x=566;x<760;x+=13){ h+=`<circle cx="${x}" cy="138" r="5.5" fill="#e8b04a"/><circle cx="${x}" cy="162" r="5.5" fill="#e8b04a"/>`; } $('#ihead').innerHTML=h; }
+const seen={};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function intro(){ const el=$('#intro'), sv=$('#isvg'); el.style.display='block'; el.classList.remove('zoom'); sv.style.transition='none'; sv.style.transform='none'; void sv.offsetWidth; sv.style.transition=''; A.playing=false; }
+function zoomIn(){
+  const el=$('#intro'), sv=$('#isvg'), t=$('#zH'), fig=$('#fig'); seen.S=true; save();
+  if(reduce){ el.style.display='none'; goToStep(curStep()); return; }
+  const r=t.getBoundingClientRect(), b=sv.getBoundingClientRect(), px=r.left+r.width/2-b.left, py=r.top+r.height/2-b.top, s0=Math.min(b.width/900,b.height/500);
+  const fw=fig.clientWidth, fh=fig.clientHeight, fr=fig.getBoundingClientRect(), er=el.getBoundingClientRect(), fx=fr.left-er.left, fy=fr.top-er.top;
+  const k=clamp(fw/(90*s0),3,14), ex=fx+fw/2, ey=fy+fh*0.5;
+  el.classList.add('zoom'); sv.style.transform=`translate(${ex-k*px}px,${ey-k*py}px) scale(${k})`;
+  setTimeout(()=>{ el.style.display='none'; goToStep(curStep()); },1900);
+}
+$('#introGo').addEventListener('click',zoomIn);
+$('#isvg').addEventListener('click',()=>{ if(!$('#intro').classList.contains('zoom')) zoomIn(); });
+$('#zout').addEventListener('click',intro); $('#mapSvg').addEventListener('click',intro);
+$('#zm').addEventListener('click',()=>{ $('#setPop').hidden=true; setTab('S'); intro(); });
+
+/* =====================================================================
+   2 · PRACTICE LAB (Ion Lab + Refractory Challenge, unchanged missions)
+===================================================================== */
+const labScene = new Scene($('#labCanvas'), [{type:'na',x:0.17,label:'Na⁺ channel'},{type:'k',x:0.39,label:'K⁺ channel'},{type:'cl',x:0.6,label:'Cl⁻ channel'},{type:'pump',x:0.82}]);
+const L = {na:false,k:false,cl:false,pump:true, V:-70, ENa:60, EK:-90, ECl:-75, time:0, hist:[], pumpOffT:0, kInterp:0};
+const LAB_MISSIONS = [
+  {id:'pos', text:'Make the inside of the cell <b>positive</b> (above 0 mV).', why:'Na⁺ rushed in and carried positive charge inside. That\'s depolarization (Step 3).'},
+  {id:'repol', text:'Repolarize the way a neuron does: get back below −60 mV by <b>closing Na⁺ and letting K⁺ out</b>.', why:'K⁺ leaving takes positive charge out, so the inside turns negative again (Step 4).'},
+  {id:'hyper', text:'<b>Hyperpolarize</b>: push the membrane below −80 mV.', why:'With extra K⁺ channels open, the inside drops below rest. That\'s the undershoot (Step 5).'},
+  {id:'inhib', text:'Make an <b>inhibitory</b> (negative) stimulus: open <b>only</b> the Cl⁻ channels.', why:'Cl⁻ entering adds negative charge, pulling the hillock away from threshold so it\'s harder to fire.'},
+  {id:'pump', text:'Turn <b>off</b> the pump and keep watching the gradient bars (time is sped up).', why:'Without ATP-powered pumping, the gradients slowly run down, and a neuron with no gradients can\'t make an AP. Turn the pump back on to restore them.'}
+];
+const labDone = new Set();
+function renderMissions(el, list, done){
+  el.innerHTML = list.map(m=>`<li class="${done.has(m.id)?'done':''}"><span class="box">${done.has(m.id)?'✓':''}</span><span>${m.text}${done.has(m.id)?`<span class="why">${m.why}</span>`:''}</span></li>`).join('');
+}
+renderMissions($('#labMissions'), LAB_MISSIONS, labDone);
+document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k; L[k]=!L[k]; b.classList.toggle('on',L[k]);
+  b.querySelector('small').textContent = k==='pump' ? (L[k]?'running':'OFF') : (L[k]?'OPEN':'closed');
+});
+$('#labReset').onclick=()=>{
+  Object.assign(L,{na:false,k:false,cl:false,pump:true,V:-70,ENa:60,EK:-90,hist:[],pumpOffT:0});
+  document.querySelectorAll('.tog').forEach(b=>{ const k=b.dataset.k; b.classList.toggle('on',L[k]); b.querySelector('small').textContent= k==='pump'?'running':'closed'; });
+  labScene.resetIons(); labDone.clear(); renderMissions($('#labMissions'), LAB_MISSIONS, labDone);
+};
+function labFrame(dt){
+  L.time += dt;
+  // gradients: run down with pump off, recover with pump on
+  if(L.pump){ L.ENa += (60-L.ENa)*Math.min(1,dt*0.25); L.EK += (-90-L.EK)*Math.min(1,dt*0.25); L.pumpOffT=0; }
+  else { L.ENa += (8-L.ENa)*dt*0.05; L.EK += (-22-L.EK)*dt*0.05; L.pumpOffT+=dt; }
+  const ECl=L.ECl;
+  let gK=1, gNa=0.17, gCl=0.2;
+  if(L.na) gNa+=6; if(L.k) gK+=6; if(L.cl) gCl+=6;
+  const Vinf = (gK*L.EK + gNa*L.ENa + gCl*ECl)/(gK+gNa+gCl) + (L.pump?-1:0);
+  const prev=L.V;
+  L.V += (Vinf-L.V)*Math.min(1,dt/0.35);
+  L.kInterp += ((L.k?1:0)-L.kInterp)*Math.min(1,dt/0.25);
+  L.hist.push({t:L.time,V:L.V}); while(L.hist.length && L.hist[0].t<L.time-15) L.hist.shift();
+
+  // missions
+  const tick=id=>{ if(!labDone.has(id)){ labDone.add(id); renderMissions($('#labMissions'), LAB_MISSIONS, labDone); } };
+  if(L.V>0) tick('pos');
+  if(labDone.has('pos') && !L.na && L.k && L.V<-60) tick('repol');
+  if(L.V<-80) tick('hyper');
+  if(L.cl && !L.na && !L.k && L.V<-71.5) tick('inhib');
+  if(!L.pump && L.pumpOffT>6 && L.ENa<45) tick('pump');
+
+  // readouts
+  $('#labV').textContent = fmtV(L.V);
+  const flows=[];
+  const dv = (L.V-prev)/Math.max(dt,1e-3);
+  if(L.na) flows.push(`<span style="color:var(--na)">Na⁺ flowing <b>IN</b></span> → adds + charge inside`);
+  if(L.k)  flows.push(`<span style="color:var(--k)">K⁺ flowing <b>OUT</b></span> → removes + charge from inside`);
+  if(L.cl) flows.push(`<span style="color:var(--cl)">Cl⁻ flowing <b>IN</b></span> → adds − charge inside`);
+  if(L.pump) flows.push(`<span style="color:#2f8579">Pump: 3 Na⁺ out, 2 K⁺ in</span> (uses ATP)`);
+  if(!flows.length) flows.push('Only slow leak: no big doors open.');
+  const trend = Math.abs(dv)<1 ? 'Inside charge: <b>steady</b>' : (dv>0?'Inside is becoming <b>more positive</b> ↑':'Inside is becoming <b>more negative</b> ↓');
+  const html = flows.map(f=>`<div>${f}</div>`).join('') + `<div style="background:#eaf2f9">${trend}</div>`;
+  const fl=$('#labFlow'); if(fl._h!==html){ fl.innerHTML=html; fl._h=html; }
+  $('#gNa').style.width = clamp((L.ENa-8)/52*100,3,100)+'%';
+  $('#gK').style.width = clamp((-L.EK-22)/68*100,3,100)+'%';
+
+  const st={V:L.V, na:L.na?'open':'closed', k:L.kInterp, kClosing:!L.k, cl:L.cl, pumpRate:L.pump?0.45:0, highlight:[]};
+  labScene.update(dt, st); labScene.draw(st);
+
+  const t0=L.time-15;
+  drawGraph($('#labGraph'), {ts:L.hist.map(h=>h.t), vs:L.hist.map(h=>h.V), t0:Math.max(0,t0), t1:Math.max(15,L.time), padT:10, labels:false, stride:1, dot:true, xLabel:'last 15 seconds →',
+});
+}
+
+
+const CH = {n:new Neuron(), win0:0, WIN:14, ts:[], vs:[], rf:[], stims:[], pending:[], onsets:[], allStims:[]};
+const CH_MISSIONS = [
+  {id:'fire', text:'Fire an action potential from <b>rest</b>.', why:'You pushed the hillock past −55 mV, so the Na⁺ channels opened and the AP ran all the way.'},
+  {id:'graded', text:'Show <b>all-or-none</b>: give a stimulus at rest that is too weak to fire.', why:'You made a graded potential that never reached −55 mV, so nothing happened.'},
+  {id:'abs', text:'Stimulate during the <b>absolute</b> refractory period (red).', why:'The Na⁺ channels were open or inactivated, so firing was absolutely impossible.'},
+  {id:'rel', text:'Fire a second AP during the <b>relative</b> refractory period (yellow).', why:'It worked, but only with a stronger-than-normal stimulus, because K⁺ was still leaving.'}
+];
+const chDone=new Set();
+renderMissions($('#chalMissions'), CH_MISSIONS, chDone);
+$('#stimAmp').oninput=e=>$('#stimAmpV').textContent=e.target.value;
+$('#btnFire').onclick=()=>{
+  const n=CH.n, amp=+$('#stimAmp').value;
+  CH.pending.push({t:n.t, refr:n.refr(), ap0:n.apCount, amp}); CH.allStims.push(n.t);
+  CH.stims.push({t:n.t});
+  n.stimulate(amp);
+};
+$('#chalReset').onclick=()=>{ CH.n.reset(); CH.win0=0; CH.ts=[];CH.vs=[];CH.rf=[];CH.stims=[];CH.pending=[]; CH.onsets=[]; CH.allStims=[]; $('#chalLog').innerHTML=''; };
+function logChal(cls, html){ const li=document.createElement('li'); li.className=cls; li.innerHTML=html; $('#chalLog').prepend(li); }
+function chalFrame(dt){
+  const n=CH.n, simRate = $('#slowmo').checked?0.35:1.0;
+  let simDt = dt*simRate; const h=0.002;
+  while(simDt>0){ const s=Math.min(h,simDt), a0=n.apCount; n.step(s); simDt-=s; if(n.apCount>a0) CH.onsets.push(n.t);
+    if(n.t>CH.win0+CH.WIN){ CH.win0=n.t; CH.ts=[];CH.vs=[];CH.rf=[]; CH.stims=CH.stims.filter(x=>x.t>=CH.win0); }
+    if(!CH.ts.length || n.t-CH.ts[CH.ts.length-1]>=0.01){ CH.ts.push(n.t); CH.vs.push(n.V); CH.rf.push(n.refr()); }
+  }
+  // evaluate pending stimuli after 1 ms
+  CH.pending = CH.pending.filter(p=>{
+    if(n.t < p.t+1.0) return true;
+    const fired = p.refr!=='abs' && CH.onsets.some(o=> o>p.t && o<=p.t+1.0 && !CH.allStims.some(q=> q>p.t && q<o));
+    const tick=id=>{ if(!chDone.has(id)){ chDone.add(id); renderMissions($('#chalMissions'), CH_MISSIONS, chDone);} };
+    if(fired && p.refr==='none'){ logChal('fired','<b>⚡ Action potential!</b> The hillock reached −55 mV, so the whole AP fired (all-or-none).'); tick('fire'); }
+    else if(fired && p.refr==='rel'){ logChal('fired','<b>⚡ Fired in the RELATIVE refractory period!</b> It took a stronger stimulus (strength '+p.amp+') because K⁺ was still flowing out.'); tick('rel'); }
+    else if(p.refr==='abs'){ logChal('abs','<b>🚫 ABSOLUTE refractory.</b> The Na⁺ channels were already open or inactivated, so no stimulus, however strong, could start a new AP.'); tick('abs'); }
+    else if(p.refr==='rel'){ logChal('rel','<b>Relative refractory: not strong enough.</b> The membrane is below rest and K⁺ is still leaving. Try a <b>stronger</b> stimulus.'); }
+    else { logChal('','<b>Graded potential only.</b> It didn\'t reach −55 mV, so it faded away and nothing happened (all-or-none).'); tick('graded'); }
+    return false;
+  });
+  setChip($('#c-na'), n.na==='open'?['Na⁺: OPEN','open']:n.na==='inactivated'?['Na⁺: INACTIVATED','inact']:['Na⁺: closed (ready)','']);
+  setChip($('#c-k'), n.k<0.03?['K⁺: closed','']:(n.kT?['K⁺: open','open']:['K⁺: closing slowly','slow']));
+  const r=n.refr(); setChip($('#c-ref'), r==='abs'?['ABSOLUTE refractory','inact']:r==='rel'?['RELATIVE refractory','slow']:['Ready to fire','open']);
+  // bands from per-sample refractory state
+  const bands=[]; let cur=null;
+  for(let i=0;i<CH.ts.length;i++){ const s=CH.rf[i];
+    if(!cur || cur.s!==s){ if(cur) cur.b=CH.ts[i]; cur={s,a:CH.ts[i],b:CH.ts[i]}; if(s!=='none') bands.push(cur); }
+  }
+  if(cur) cur.b=CH.ts[CH.ts.length-1]||cur.a;
+  bands.forEach(b=>{ b.color = b.s==='abs'?'rgba(214,69,69,.18)':'rgba(240,196,40,.26)'; });
+  drawGraph($('#chalCanvas'), {ts:CH.ts, vs:CH.vs, t0:CH.win0, t1:CH.win0+CH.WIN, bands, dot:true, stride:1, stimMarks:CH.stims, xLabel:'time (ms) →'});
+}
+
+
+let sub='lab';
+function setSub(v){ sub=v; $('#subtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.sub===v));
+  $('#sub-lab').hidden=v!=='lab'; $('#sub-chal').hidden=v!=='chal'; $('#sub-build').hidden=v!=='build';
+  $('#subhint').textContent = v==='lab' ? 'Open channels and watch how the moving ions change the local membrane.' : v==='chal' ? 'Stimulate the hillock at rest, during an AP and during the undershoot.' : 'For each step, fill in what every part of the system is doing. Then check.';
+  if(v==='build') renderSB(); save(); }
+/* ---------- Step Builder: break each step down, then check ---------- */
+const SB_F=[
+  {k:'na',t:'Voltage-gated Na⁺ channels',o:['Closed (ready)','Open','Inactivated (plugged)']},
+  {k:'k', t:'Voltage-gated K⁺ channels',o:['Closed','Open','Closing slowly']},
+  {k:'ion',t:'Main ion movement',o:['No big flow through the voltage-gated channels','Na⁺ flows IN','K⁺ flows OUT','Pump: 3 Na⁺ out, 2 K⁺ in']},
+  {k:'v', t:'Membrane potential',o:['Steady at −70 mV','Rising','Falling','Dips below −70 mV']},
+  {k:'r', t:'Could a second stimulus fire an AP right now?',o:['Yes, a normal stimulus works','Only a stronger-than-normal stimulus','No: absolutely impossible']}
+];
+const SB_KEY={1:{na:0,k:0,ion:0,v:0,r:0},2:{na:0,k:0,ion:0,v:1,r:0},3:{na:1,k:0,ion:1,v:1,r:2},4:{na:2,k:1,ion:2,v:2,r:2},5:{na:0,k:2,ion:2,v:3,r:1},6:{na:0,k:0,ion:3,v:0,r:0}};
+const SB_WHY={
+  1:'At rest, both voltage-gated channels are closed and the membrane sits at −70 mV. The pump works in the background to hold the gradients. Any stimulus that reaches threshold could fire an AP.',
+  2:'The graded potential raises the hillock toward −55 mV. The voltage-gated channels are still closed, so a stimulus could still fire an AP.',
+  3:'At −55 mV, the Na⁺ channels open and Na⁺ rushes in, so the voltage rises fast. The Na⁺ channels are already open, so another AP is absolutely impossible.',
+  4:'At +30 mV, the Na⁺ channels are plugged by their inactivation gates and the K⁺ channels open. K⁺ flows out and the voltage falls. Still absolutely impossible: the Na⁺ channels can\'t open until they reset.',
+  5:'The Na⁺ channels have reset at −70 mV, but the slow K⁺ channels are still closing, so K⁺ keeps leaving and the voltage dips below −70 mV. A second AP is possible, but only with a stronger stimulus.',
+  6:'Both voltage-gated channels are closed, and the pump moves 3 Na⁺ out and 2 K⁺ in to restore the gradients. The neuron is back at −70 mV and ready to fire.'
+};
+let SB={s:1, pick:{}, done:{}};
+function sbScore(){ let n=0; for(const st in SB.done){ for(const f of SB_F) if(SB.done[st][f.k]===SB_KEY[st][f.k]) n++; } return n; }
+function renderSB(){
+  const s=SB.s, pick=SB.pick[s]||{}, done=SB.done[s];
+  const dots=[1,2,3,4,5,6].map(k=>{ const d=SB.done[k]; let c=''; if(d){ const n=SB_F.filter(f=>d[f.k]===SB_KEY[k][f.k]).length; c=n===SB_F.length?'full':'part'; }
+    return `<button type="button" data-s="${k}" class="${c} ${k===s?'cur':''}" style="box-shadow:inset 0 4px 0 ${PH[k]}">${k}</button>`; }).join('');
+  $('#sbLeft').innerHTML=`<div class="sbhead"><span class="pill" style="background:${PH[s]}">${s}</span><h3>${STEP_NAMES[s]}</h3></div>
+    <p style="margin:0 0 6px;font-size:14.5px">Fill in every row for this step, then check. Try it from memory first.</p>
+    <div class="sbdots">${dots}</div>
+    <div style="font-size:14px;color:var(--soft)">Score so far: <b style="color:var(--ink)">${sbScore()} of ${Object.keys(SB.done).length*SB_F.length}</b> · ${Object.keys(SB.done).length} of 6 steps checked</div>`;
+  $('#sbLeft').querySelectorAll('.sbdots button').forEach(b=>b.addEventListener('click',()=>{ SB.s=+b.dataset.s; renderSB(); }));
+  let h='';
+  SB_F.forEach(f=>{ const p=pick[f.k], key=SB_KEY[s][f.k]; let cls='', tag='';
+    if(done){ const ok=done[f.k]===key; cls=ok?'ok':'no'; tag=ok?'<small style="color:var(--good)">✓ correct</small>':'<small style="color:var(--bad)">✗ see the green answer</small>'; }
+    h+=`<div class="sbrow ${cls}"><div class="lab"><span>${f.t}</span>${tag}</div><div class="sbopts">${f.o.map((o,k)=>{
+      let c=''; if(done){ if(k===key) c='right'; else if(k===done[f.k]) c='wrong'; }
+      return `<button type="button" data-f="${f.k}" data-k="${k}" class="${c}" aria-pressed="${!done&&p===k}" ${done?'disabled':''}>${o}</button>`; }).join('')}</div></div>`; });
+  const filled=SB_F.every(f=>pick[f.k]!=null);
+  h+= done ? `<div class="rvx ${SB_F.every(f=>done[f.k]===SB_KEY[s][f.k])?'':'no'}"><p>${SB_WHY[s]}</p><button type="button" class="jmp1" id="sbWatch">▶ Watch Step ${s} in the model</button></div>` : '';
+  h+=`<div class="sbnav"><span>${done?`<button type="button" id="sbRetry">↻ Try this step again</button>`:`<button type="button" class="go" id="sbCheck" ${filled?'':'disabled'}>Check step ${s}</button>`}</span>
+      <span><button type="button" id="sbPrev" ${s===1?'disabled':''}>◀</button> <button type="button" id="sbNext" class="${done?'go':''}">${s===6?'Start over':'Next step ▶'}</button></span></div>`;
+  $('#sbRight').innerHTML=h;
+  $('#sbRight').querySelectorAll('.sbopts button').forEach(b=>b.addEventListener('click',()=>{ (SB.pick[s]=SB.pick[s]||{})[b.dataset.f]=+b.dataset.k; renderSB(); }));
+  const c=$('#sbCheck'); if(c) c.addEventListener('click',()=>{ SB.done[s]={...SB.pick[s]}; save(); renderSB(); });
+  const r=$('#sbRetry'); if(r) r.addEventListener('click',()=>{ delete SB.done[s]; SB.pick[s]={}; save(); renderSB(); });
+  const w=$('#sbWatch'); if(w) w.addEventListener('click',()=>jump(s));
+  $('#sbPrev').addEventListener('click',()=>{ SB.s=Math.max(1,s-1); renderSB(); });
+  $('#sbNext').addEventListener('click',()=>{ if(s===6){ SB={s:1,pick:{},done:{}}; save(); } else SB.s=s+1; renderSB(); });
+  requestAnimationFrame(()=>drawGraph($('#sbGraph'),{ts:TR.t, vs:TR.V, t1:TR.tEnd, padT:12, highlight:[TR.start[s],TR.end[s]], xLabel:'time (ms) →'}));
+}
+$('#sbGraph').addEventListener('click',()=>{});
+$('#subtabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setSub(b.dataset.sub)));
+
+/* =====================================================================
+   3 · REVIEW (same 17 questions, answers and tap zones)
+===================================================================== */
+const m = TR.m;
+const Q = [
+  {type:'order', prompt:'Put the steps of an action potential at the axon hillock in order.', items:['Rest (polarized)','Stimulus / graded potential','Depolarization: Na⁺ in','Repolarization: K⁺ out','Undershoot (hyperpolarization)','Pump restores rest'], topic:1,
+    explain:'Rest → stimulus reaches threshold → Na⁺ in → K⁺ out → slow K⁺ channels cause the undershoot → the pump restores the gradients.'},
+  {prompt:'What is the resting membrane potential of a neuron?', choices:['−70 mV','−55 mV','0 mV','+30 mV'], demo:0.5, topic:1,
+    explain:'At rest, the neuron is polarized at −70 mV. The inside is negative because of trapped Pr⁻ and the Na⁺/K⁺ distribution.'},
+  {prompt:'At rest, where are Na⁺ and K⁺ most concentrated?', choices:['Na⁺ outside, K⁺ inside','Na⁺ inside, K⁺ outside','Both mostly inside','Both mostly outside'], demo:0.5, topic:1,
+    explain:'High Na⁺ (and Cl⁻) outside, high K⁺ (and Pr⁻) inside. These gradients are what drive the AP.'},
+  {prompt:'A stimulus raises the axon hillock from −70 mV to −60 mV. What happens?', choices:['No AP: it\'s a graded potential that never reaches −55 mV','A small AP fires, sized to match the weak stimulus','A half-sized AP fires, since it got halfway to threshold','An AP fires, but only after a short delay at the hillock'], demo:m.stim+0.05, topic:2,
+    explain:'All-or-none: if the hillock doesn\'t reach −55 mV, there is no AP at all. There is no such thing as a "small" AP.'},
+  {prompt:'What causes depolarization?', choices:['Voltage-gated Na⁺ channels open and Na⁺ flows in','Voltage-gated K⁺ channels open and K⁺ flows out','The Na⁺/K⁺ pump reverses and moves Na⁺ into the cell','Cl⁻ channels open and Cl⁻ flows into the cell'], demo:(m.thresh+m.peak)/2, topic:3,
+    explain:'At −55 mV, the Na⁺ channels open and Na⁺ rushes in, carrying positive charge. The inside becomes positive.'},
+  {prompt:'What happens when the membrane reaches about +30 mV?', choices:['Na⁺ channels inactivate and K⁺ channels open','Na⁺ channels open wider and K⁺ channels close','The pump switches on for the first time','Both channel types stay open together'], demo:m.peak+0.05, topic:4,
+    explain:'At the peak, the Na⁺ inactivation gate plugs the channel and the K⁺ channels open, so repolarization begins.'},
+  {prompt:'What is the "quirk" of the voltage-gated Na⁺ channel?', choices:['An inactivation gate plugs it, and it can\'t reopen until near −70 mV','It is slow to close, so the membrane dips below the resting level','It needs ATP to open, so it only works while the pump is still running','It only opens outward, so Na⁺ can flow out of the cell but not in'], demo:m.peak+0.3, topic:4,
+    explain:'The inactivation gate is why the Na⁺ channels don\'t reopen as the potential passes −55 mV on the way down. It is the basis of the absolute refractory period.'},
+  {prompt:'What is the "quirk" of the voltage-gated K⁺ channel?', choices:['It\'s slow to close, so extra K⁺ leaves and the membrane dips below −70','It has an inactivation gate that plugs it shut at the +30 mV peak','It opens at −55 mV and lets K⁺ flow into the cell to help depolarize it','It uses ATP to move 3 K⁺ out for every 2 Na⁺ that it brings in'], demo:m.tMin, topic:5,
+    explain:'The K⁺ channels start closing at −70 mV but close slowly, so the potential undershoots below rest.'},
+  {prompt:'The Na⁺/K⁺ ATPase pump moves…', choices:['3 Na⁺ out and 2 K⁺ in, using ATP','3 K⁺ out and 2 Na⁺ in, using ATP','2 Na⁺ in and 3 K⁺ out, without ATP','Na⁺ and K⁺ down their gradients for free'], demo:m.rest+1, topic:6,
+    explain:'It is active transport: it pushes ions against their gradients, so it costs ATP, and it restores the original concentrations.'},
+  {prompt:'During the ABSOLUTE refractory period…', choices:['No stimulus, however strong, can trigger another AP','A stronger-than-normal stimulus can trigger an AP','A normal stimulus can trigger a smaller second AP','Only an inhibitory stimulus can affect the membrane'], demo:m.peak+0.4, topic:4,
+    explain:'The Na⁺ channels are either already open or inactivated, so another AP is absolutely impossible.'},
+  {prompt:'Why is an AP possible but harder during the RELATIVE refractory period?', choices:['The membrane is below rest and K⁺ is still leaving, so reaching −55 mV takes more','The pump has stopped, so the gradients are too weak until it starts up again','Threshold moves up to 0 mV, so the stimulus has to push much farther than usual','Cl⁻ rushes in after every AP, so the inside is too negative for a normal-size stimulus'], demo:m.tMin, topic:5,
+    explain:'The Na⁺ channels have reset, but the membrane starts farther from threshold and K⁺ is still flowing out. It\'s relatively more difficult.'},
+  {prompt:'If K⁺ channels open and K⁺ flows out of the cell, what happens to the local membrane?', choices:['The inside becomes more negative','The inside becomes more positive','Nothing, because K⁺ has no charge','It goes straight to threshold'], demo:m.peak+0.5, topic:4,
+    explain:'K⁺ is positive. When positive charge leaves, the inside becomes more negative. Try it in the Ion Lab!'},
+  {prompt:'An inhibitory stimulus opens Cl⁻ channels at the hillock. What happens?', choices:['Cl⁻ flows in, the inside gets more negative, and the neuron is harder to fire','Cl⁻ flows out, the inside gets more positive, and the neuron fires more easily','Cl⁻ flows in, the inside gets more positive, and the hillock reaches threshold','Cl⁻ flows out, the inside gets more negative, and the Na⁺ channels open early'], demo:null, topic:2,
+    explain:'Cl⁻ entering adds negative charge (hyperpolarizing), which moves the hillock farther from −55 mV.'},
+  {type:'click', prompt:'Tap the graph at the moment the voltage-gated Na⁺ channels OPEN.', range:[m.thresh,m.thresh], topic:3,
+    explain:'The Na⁺ channels open at threshold (−55 mV). That is where the slope suddenly gets steep.'},
+  {type:'click', prompt:'Tap the graph at the moment the K⁺ channels open (and the Na⁺ channels close).', range:[m.peak,m.peak], topic:4,
+    explain:'At the peak (+30 mV), the Na⁺ channels inactivate and the K⁺ channels open.'},
+  {type:'click', prompt:'Tap anywhere during the ABSOLUTE refractory period.', range:[m.thresh,m.reset], topic:4,
+    explain:'Absolute: from the moment the Na⁺ channels open until they reset at −70 mV on the way down.'},
+  {type:'click', prompt:'Tap anywhere the membrane is HYPERPOLARIZED.', range:[m.hypA,m.hypB], topic:5,
+    explain:'Hyperpolarized means below −70 mV. That is the undershoot caused by the slow K⁺ channels (relative refractory).'}
+];
+/* =====================================================================
+   REFRACTORY PERIODS TAB
+===================================================================== */
+const RF_ST=[
+  {n:'Ready',              c:'#1f9d61', t:0.5},
+  {n:'Absolute: Na⁺ open', c:'#d64545', t:(TR.m.thresh+TR.m.peak)/2},
+  {n:'Absolute: Na⁺ plugged', c:'#d64545', t:TR.m.peak+0.4},
+  {n:'Relative',           c:'#e0b400', t:TR.m.tMin},
+  {n:'Ready again',        c:'#1f9d61', t:Math.min(TR.tEnd-0.2,TR.m.relEnd+0.8)}
+];
+function rfStageAt(t){ const st=stateAt(idxAt(t));
+  if(t<TR.m.thresh) return 0; if(st.na==='open') return 1; if(st.na==='inactivated') return 2; if(st.refr==='rel') return 3; return 4; }
+// how strong must a stimulus be to start a NEW action potential at each moment? (run on the same model)
+const NEED=(()=>{
+  const clone=n=>{ const c=new Neuron(); Object.assign(c,{t:n.t,V:n.V,na:n.na,k:n.k,kT:n.kT,apCount:n.apCount,stims:n.stims.map(x=>({...x}))}); return c; };
+  const fires=(n,amp)=>{ const c=clone(n), a0=c.apCount; c.stimulate(amp); const te=c.t+1.2; while(c.t<te) c.step(0.002); return c.apCount>a0; };
+  const minAmp=n=>{ if(!fires(n,200)) return Infinity; let lo=0,hi=200; for(let k=0;k<14;k++){ const mid=(lo+hi)/2; if(fires(n,mid)) hi=mid; else lo=mid; } return hi; };
+  const base=minAmp(new Neuron()), out=[]; const n=new Neuron(); let stimDone=false, next=0.1;
+  while(n.t<TR.tEnd){ if(!stimDone && n.t>=1.0){ n.stimulate(22); stimDone=true; } n.step(0.002);
+    if(n.t>=next){ const starting = n.t>=1.0 && n.t<TR.m.thresh; out.push([n.t, starting?null:minAmp(n)/base]); next+=0.1; } }
+  return {base, pts:out};
+})();
+function needAt(t){ let best=null,bd=9; for(const [tt,r] of NEED.pts){ const d=Math.abs(tt-t); if(d<bd){bd=d;best=r;} } return best; }
+const RF={t:RF_ST[0].t, playing:false, stage:0, geo:null};
+function rfChanSVG(st){
+  const naOpen=st.na==='open', inact=st.na==='inactivated', k=st.k;
+  const kOut = k<0.03 ? 0 : (st.kT===1 ? (k>0.5?3:2) : 1);
+  const gapK=10+k*14, gapN=naOpen||inact?24:10;
+  let g=`<rect width="320" height="170" fill="#fff"/><rect y="0" width="320" height="58" fill="#eaf4fb"/><rect y="58" width="320" height="44" fill="#f6e7b9"/><rect y="102" width="320" height="68" fill="#fdf2e3"/>`;
+  g+=`<text x="6" y="14" font-size="10" font-weight="800" fill="#4a6378">OUTSIDE</text><text x="6" y="164" font-size="10" font-weight="800" fill="#4a6378">INSIDE</text>`;
+  const nx=95; g+=`<rect x="${nx-gapN/2-16}" y="50" width="16" height="60" rx="5" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/><rect x="${nx+gapN/2}" y="50" width="16" height="60" rx="5" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/>`;
+  if(!naOpen && !inact) g+=`<rect x="${nx-gapN/2-2}" y="52" width="${gapN+4}" height="6" fill="#7a5cd6"/>`;
+  if(inact) g+=`<path d="M${nx+gapN/2+10} 110 Q${nx+16} 128 ${nx} 112" stroke="#7a5cd6" stroke-width="2" fill="none"/><circle cx="${nx}" cy="110" r="10" fill="#b42c2c"/><text x="${nx}" y="146" font-size="11" text-anchor="middle" font-weight="800" fill="#b42c2c">plugged</text>`;
+  else g+=`<path d="M${nx+gapN/2+10} 110 Q${nx+gapN/2+14} 122 ${nx+gapN/2+12} 128" stroke="#7a5cd6" stroke-width="2" fill="none"/><circle cx="${nx+gapN/2+12}" cy="131" r="5" fill="#7a5cd6"/>`;
+  if(naOpen) g+=`<path d="M${nx} 20 L${nx} 132" stroke="#7a5cd6" stroke-width="4" marker-end="url(#rfa)"/><text x="${nx-14}" y="30" font-size="11.5" text-anchor="end" font-weight="800" fill="#7a5cd6">Na⁺ in</text>`;
+  g+=`<text x="${nx}" y="44" font-size="11" text-anchor="middle" font-weight="800" fill="#5a43b0">Na⁺ channel</text>`;
+  const kx=225; g+=`<rect x="${kx-gapK/2-16}" y="50" width="16" height="60" rx="5" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/><rect x="${kx+gapK/2}" y="50" width="16" height="60" rx="5" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/>`;
+  if(k<0.97) g+=`<rect x="${kx-gapK/2-2+k*(gapK+4)}" y="102" width="${Math.max(6,(gapK+4)*(1-k))}" height="6" fill="#ef8a2f"/>`;
+  for(let j=0;j<kOut;j++){ const x=kx-8+j*8; g+=`<path d="M${x} 150 L${x} 26" stroke="#ef8a2f" stroke-width="3.5" marker-end="url(#rfk)"/>`; }
+  g+=`<text x="${kx}" y="44" font-size="11" text-anchor="middle" font-weight="800" fill="#b35f12">K⁺ channel</text>`;
+  if(kOut) g+=`<text x="314" y="162" text-anchor="end" font-size="11.5" font-weight="800" fill="#b35f12">${kOut===3?'lots of K⁺ out':kOut===2?'K⁺ starting out':'a few K⁺ still out'}</text>`;
+  return `<svg viewBox="0 0 320 170" role="img" aria-label="Na⁺ and K⁺ channels at this moment" font-family="Atkinson Hyperlegible,sans-serif" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px"><defs><marker id="rfa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12z" fill="#7a5cd6"/></marker><marker id="rfk" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="6" refY="5.5" orient="auto"><path d="M0 0 L11 5.5 L0 11z" fill="#ef8a2f"/></marker></defs>${g}</svg>`;
+}
+const RF_TXT=[
+  'The Na⁺ channels are closed but <b>ready</b>. Any stimulus that brings the hillock to −55 mV fires an AP.',
+  'The Na⁺ channels are <b>already open</b> and the AP is underway. A second AP can\'t start on top of this one.',
+  'The Na⁺ channels\' inactivation gates have <b>plugged</b> them. They can\'t open again until they reset near −70 mV, so <b>no</b> stimulus, however strong, can start a new AP. Meanwhile, lots of K⁺ is flowing out.',
+  'The Na⁺ channels have <b>reset</b>, so a new AP is possible. But the membrane is <b>below −70 mV</b> (farther from −55) and the slow K⁺ channels are still letting <b>a few</b> K⁺ out, so a <b>stronger</b> stimulus is needed.',
+  'The K⁺ channels have closed and the membrane is back near −70 mV. A <b>normal</b> stimulus works again.'
+];
+function renderRF(){
+  const t=RF.t, i=idxAt(t), st=stateAt(i), sg=rfStageAt(t); RF.stage=sg;
+  $('#rfStages').innerHTML=RF_ST.map((o,k)=>`<button type="button" data-k="${k}" style="--pc:${o.c}" aria-current="${k===sg}">${k+1} · ${o.n}</button>`).join('');
+  $('#rfStages').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ RF.playing=false; rfGo(+b.dataset.k); }));
+  const m0=TR.m, bands=[{a:m0.thresh,b:m0.reset,color:'rgba(214,69,69,.18)',label:'ABSOLUTE',textColor:'#b42c2c'},{a:m0.reset,b:m0.relEnd,color:'rgba(240,196,40,.26)',label:'RELATIVE',textColor:'#8a6a00'}];
+  RF.geo=drawGraph($('#rfAP'),{ts:TR.t, vs:TR.V, t1:TR.tEnd, padT:16, bands, marker:{t, v:TR.V[i]}, xLabel:'time (ms) →'});
+  // stimulus-needed graph, same time axis
+  { const {ctx,W,H}=setupCanvas($('#rfNeed')), g=RF.geo, X=g.X, top=22, bot=H-24, rMax=3.5, Y=r=>bot-(Math.min(r,rMax)/rMax)*(bot-top);
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(214,69,69,.18)'; ctx.fillRect(X(m0.thresh),top,X(m0.reset)-X(m0.thresh),bot-top);
+    ctx.fillStyle='rgba(240,196,40,.26)'; ctx.fillRect(X(m0.reset),top,X(m0.relEnd)-X(m0.reset),bot-top);
+    ctx.save(); ctx.beginPath(); ctx.rect(X(m0.thresh),top,X(m0.reset)-X(m0.thresh),bot-top); ctx.clip(); ctx.strokeStyle='rgba(180,44,44,.35)'; ctx.lineWidth=2;
+    for(let x=X(m0.thresh)-200;x<X(m0.reset)+200;x+=9){ ctx.beginPath(); ctx.moveTo(x,bot); ctx.lineTo(x+60,top); ctx.stroke(); } ctx.restore();
+    ctx.fillStyle='#9c2222'; ctx.font='800 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText('IMPOSSIBLE',(X(m0.thresh)+X(m0.reset))/2,top+14);
+    ctx.strokeStyle='#6b7884'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(g.padL,top-6); ctx.lineTo(g.padL,bot); ctx.lineTo(W-g.padR,bot); ctx.stroke();
+    ctx.setLineDash([5,4]); ctx.strokeStyle='#1f9d61'; ctx.beginPath(); ctx.moveTo(g.padL,Y(1)); ctx.lineTo(W-g.padR,Y(1)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#4a5568'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    [[1,'1×'],[2,'2×'],[3,'3×']].forEach(([r,l])=>ctx.fillText(l,g.padL-6,Y(r)));
+    ctx.fillStyle='#1f9d61'; ctx.textAlign='left'; ctx.font='700 11px system-ui,sans-serif'; ctx.fillText('normal stimulus',W-g.padR-96,Y(1)-9);
+    ctx.fillStyle='#4a5568'; ctx.textAlign='left'; ctx.font='700 11.5px system-ui,sans-serif'; ctx.textBaseline='alphabetic'; ctx.fillText('Stimulus needed to fire a NEW AP',g.padL+6,14);
+    ctx.strokeStyle='#5a43b0'; ctx.lineWidth=3; ctx.beginPath(); let on=false;
+    for(const [tt,r] of NEED.pts){ if(r===null||r===Infinity){ on=false; continue; } const x=X(tt), y=Y(r); if(!on){ ctx.moveTo(x,y); on=true; } else ctx.lineTo(x,y); } ctx.stroke();
+    ctx.setLineDash([3,3]); ctx.strokeStyle='#16222d'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(t),top); ctx.lineTo(X(t),bot); ctx.stroke(); ctx.setLineDash([]);
+    const r=needAt(t); if(r!=null && r!==Infinity){ ctx.fillStyle='#16222d'; ctx.beginPath(); ctx.arc(X(t),Y(r),5.5,0,7); ctx.fill(); }
+    ctx.fillStyle='#4a5568'; ctx.textAlign='center'; ctx.font='11px system-ui,sans-serif'; ctx.fillText('time (ms) →',(g.padL+W)/2,H-6); }
+  const r=needAt(t), na=naLabel(st), kk=kLabel(st);
+  const fire = sg===1||sg===2 ? ['abs','🚫 New AP: absolutely impossible'] : sg===3 ? ['rel',`⚠ New AP: needs a stronger stimulus (about ${r&&r!==Infinity?r.toFixed(1):'2'}× normal)`] : (t>=1.0&&t<TR.m.thresh) ? ['ok','⚡ An AP is starting right now'] : ['ok','✓ New AP: a normal stimulus works'];
+  const badge = sg===1||sg===2 ? ['abs','ABSOLUTE refractory period'] : sg===3 ? ['rel','RELATIVE refractory period'] : ['ok','Not refractory'];
+  $('#rfInfo').innerHTML=`<span class="rfbadge ${badge[0]}">${badge[1]}</span><h3 style="font-size:19px;margin:0 0 4px">${sg+1} · ${RF_ST[sg].n}</h3>
+    <div class="rffire ${fire[0]}">${fire[1]}</div>${rfChanSVG(st)}
+    <div class="rfrows"><span>Membrane</span><span>${fmtV(st.V)}</span><span style="color:var(--na)">Na⁺ channels</span><span>${na[0]}</span><span style="color:var(--k)">K⁺ channels</span><span>${kk[0]}</span></div>
+    <p style="margin:0 0 10px;font-size:15px;line-height:1.4">${RF_TXT[sg]}</p>
+    <button type="button" id="rfTry">Test it in the Refractory Challenge →</button>`;
+  $('#rfTry').onclick=()=>{ setTab('P'); setSub('chal'); };
+  $('#rfPlay').textContent = RF.playing ? '❚❚ Pause' : (RF.t>=TR.tEnd-0.25 ? '↻ Play again' : '▶ Play through');
+}
+function rfGo(k){ RF.t=RF_ST[k].t; renderRF(); }
+['#rfAP','#rfNeed'].forEach(id=>{ const cv=$(id); let down=false;
+  const seek=e=>{ const g=RF.geo; if(!g) return; const r=cv.getBoundingClientRect(); RF.playing=false; RF.t=clamp(g.t0+(e.clientX-r.left-g.padL)/(g.W-g.padL-g.padR)*(g.t1-g.t0),0,TR.tEnd); renderRF(); };
+  cv.addEventListener('pointerdown',e=>{ down=true; try{cv.setPointerCapture(e.pointerId);}catch(_){} seek(e); });
+  cv.addEventListener('pointermove',e=>{ if(down) seek(e); }); cv.addEventListener('pointerup',()=>down=false); cv.addEventListener('pointercancel',()=>down=false); });
+$('#rfPlay').addEventListener('click',()=>{ if(RF.playing){ RF.playing=false; } else { if(RF.t>=TR.tEnd-0.25) RF.t=0; RF.playing=true; } renderRF(); });
+function rfFrame(dt){ if(!RF.playing) return; const sg=rfStageAt(RF.t); RF.t += dt*(sg===1||sg===2?0.35:sg===3?1.0:1.4); if(RF.t>=TR.tEnd){ RF.t=TR.tEnd; RF.playing=false; } renderRF(); }
+
+/* ---------- extra review questions on the refractory periods ---------- */
+Q.push(
+  {prompt:'Why is a second action potential absolutely impossible during repolarization?', choices:['The Na⁺ channels stay plugged until they reset near −70 mV','The open K⁺ channels block Na⁺ from passing through the membrane','The Na⁺/K⁺ pump shuts off and can\'t restore the gradients in time','Threshold rises to +30 mV, so no stimulus is strong enough'], demo:m.peak+0.4, topic:4, ref:2,
+    explain:'The inactivation gates plug the Na⁺ channels at the peak. Until they reset near −70 mV, no stimulus can open them, so a new AP is absolutely impossible.'},
+  {prompt:'What does it take to fire a new action potential during the relative refractory period?', choices:['A stronger-than-normal stimulus','A normal-strength stimulus','Nothing: it\'s impossible then','A weaker-than-normal stimulus is enough'], demo:m.tMin, topic:5, ref:3,
+    explain:'The Na⁺ channels have reset, so an AP is possible, but it is relatively more difficult: only a stronger-than-normal stimulus can reach −55 mV.'},
+  {prompt:'Which pair of reasons makes firing harder during the relative refractory period?', choices:['The membrane is below −70 mV, and a few K⁺ are still leaving through slow K⁺ channels','The Na⁺ channels are still plugged, and the Na⁺/K⁺ pump has shut off for a moment','Threshold has moved to −90 mV, and Na⁺ is now flowing out of the cell instead of flowing in','The K⁺ channels are fully open, and the Na⁺ channels are stuck in the open position'], demo:m.tMin, topic:5, ref:3,
+    explain:'Two things work against a new AP: the membrane starts farther from −55 mV, and the K⁺ still leaving pulls the inside negative while the stimulus tries to push it up.'},
+  {prompt:'A neuron gets two normal-strength stimuli. The second one arrives while the membrane is still falling from the peak, before it gets back to −70 mV. How many action potentials fire?', choices:['One, because the second one arrives during the absolute refractory period','Two full-size APs, because both stimuli were strong enough to reach −55 mV','Two, but the second AP is smaller because fewer Na⁺ channels are ready','None, because the second stimulus cancels out the first one\'s potential'], demo:m.peak+0.4, topic:4, ref:2,
+    explain:'While the membrane falls from the peak, the Na⁺ channels are still plugged. The second stimulus lands in the absolute refractory period, so only the first AP happens.'},
+  {prompt:'How do the refractory periods limit a neuron?', choices:['They set a top speed: each AP must finish before the next, so firing rate is limited','They make every second AP smaller, so a neuron\'s signal fades during a long stimulus','They stop a neuron from firing twice until the pump fully restores the gradients','They make stronger stimuli produce bigger APs once the refractory period is over'], demo:null, topic:5, ref:4,
+    explain:'Because a new AP can\'t start until the Na⁺ channels reset (and is harder until the K⁺ channels finish closing), APs stay separate and there is a maximum firing rate. A stronger stimulus means more APs per second, never bigger ones.'},
+  {type:'click', prompt:'Tap a moment when a stronger-than-normal stimulus could fire a new AP, but a normal one could not.', range:[m.reset,m.relEnd], topic:5, ref:3,
+    explain:'That\'s the relative refractory period: from when the Na⁺ channels reset at −70 mV until the slow K⁺ channels finish closing.'}
+);
+const RV = {order:null, i:0, ans:{}, opt:{}, pool:null, tmp:[]};
+function rvNew(){
+  RV.order=[0, ...shuffle(Q.map((_,i)=>i).slice(1))]; RV.i=0; RV.ans={}; RV.opt={}; RV.tmp=[];
+  Q.forEach((q,k)=>{ if(q.choices) RV.opt[k]=shuffle(q.choices.map((_,j)=>j)); });
+  RV.pool=shuffle(Q[0].items.map((_,j)=>j));
+}
+function stateLine(t){ const st=stateAt(idxAt(t)); return `Vm = <b>${fmtV(st.V)}</b> · Na⁺ channel: <b>${naLabel(st)[0]}</b> · K⁺ channel: <b>${kLabel(st)[0]}</b>`; }
+function miniGraph(container, t){
+  const cv=document.createElement('canvas'); cv.style.cssText='width:100%;height:170px;display:block;margin-top:6px;border-radius:8px;border:1px solid var(--line)'; container.appendChild(cv);
+  requestAnimationFrame(()=>drawGraph(cv,{ts:TR.t, vs:TR.V, t1:TR.tEnd, padT:12,
+    bands:[{a:TR.m.thresh,b:TR.m.reset,color:'rgba(214,69,69,.14)'},{a:TR.m.reset,b:TR.m.relEnd,color:'rgba(240,196,40,.22)'}],
+    marker: t!=null?{t, v:TR.V[idxAt(t)]}:null}));
+}
+const rvScore = () => Object.values(RV.ans).filter(a=>a&&a.ok).length;
+function feedback(box, q, ok, extra){
+  const fb=document.createElement('div'); fb.className='rvx '+(ok?'':'no');
+  fb.innerHTML=`<p><b>${ok?'Correct!':'Not quite.'}</b> ${esc(q.explain)}</p>`;
+  if(extra) extra(fb);
+  const j=document.createElement('button'); j.type='button'; j.className='jmp1';
+  if(q.ref!=null){ j.textContent='▶ See it in Refractory periods'; j.onclick=()=>{ setTab('F'); RF.playing=false; rfGo(q.ref); }; }
+  else { j.textContent=`▶ See Step ${q.topic} in the model`; j.onclick=()=>jump(q.topic); }
+  fb.appendChild(j);
+  box.appendChild(fb);
+}
+function renderRev(){
+  if(!RV.order) rvNew();
+  const N=Q.length, box=$('#rvq'); box.innerHTML='';
+  $('#rvbar').style.width=(Math.min(RV.i,N)/N*100)+'%'; $('#rvback').disabled=RV.i===0;
+  if(RV.i>=N){
+    $('#rvp').textContent=`Score: ${rvScore()} of ${N}`; $('#rvnext').textContent='↻ Start over (new order)';
+    const miss=RV.order.filter(qi=>!(RV.ans[qi]&&RV.ans[qi].ok)), topics=[...new Set(miss.map(qi=>Q[qi].topic))].sort();
+    const pct=rvScore()/N;
+    box.innerHTML=`<div class="rvq"><h3>You got ${rvScore()} of ${N}. ${pct>=0.9?'Excellent!':pct>=0.7?'Solid work.':'Keep practicing.'}</h3>
+      ${topics.length?`<p style="margin:0 0 4px">Steps to review:</p><div class="revsteps">${topics.map(s=>`<button type="button" data-s="${s}">Step ${s}: ${STEP_NAMES[s]}</button>`).join('')}</div>
+      <p style="margin:0 0 6px">Questions to look at again:</p><ol class="sum">${miss.map(qi=>`<li>${esc(Q[qi].prompt)} <button type="button" data-s="${Q[qi].topic}">Show me</button></li>`).join('')}</ol>`:'<p>Every question correct. Nice work!</p>'}</div>`;
+    box.querySelectorAll('button[data-s]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.s)));
+    save(); return;
+  }
+  const qi=RV.order[RV.i], q=Q[qi], st=RV.ans[qi];
+  $('#rvp').textContent=`Question ${RV.i+1} of ${N} · Score ${rvScore()}`; $('#rvnext').textContent=RV.i===N-1?'Finish ▶':'Next ▶';
+  const wrap=document.createElement('div'); wrap.className='rvq'; wrap.innerHTML=`<h3>${esc(q.prompt)}</h3>`; box.appendChild(wrap);
+  if(q.type==='order'){
+    const seq = st ? st.seq : RV.tmp;
+    const sq=document.createElement('div'); sq.className='seq';
+    sq.innerHTML = seq.length ? '' : '<em>Tap the steps below in order. Tap a placed step to send it back.</em>';
+    seq.forEach((v,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=`${k+1}. ${q.items[v]}${st?'':'  ✕'}`; if(st) b.className = v===k?'ok':'bad'; else { b.title='Tap to take this step back'; b.setAttribute('aria-label',`Remove ${q.items[v]}`); b.onclick=()=>{ RV.tmp.splice(k,1); renderRev(); }; } sq.appendChild(b); });
+    const pool=document.createElement('div'); pool.className='pool';
+    if(!st) RV.pool.filter(v=>!seq.includes(v)).forEach(v=>{ const b=document.createElement('button'); b.type='button'; b.textContent=q.items[v]; b.onclick=()=>{ RV.tmp.push(v); renderRev(); }; pool.appendChild(b); });
+    wrap.append(sq,pool);
+    if(!st && seq.length){ const tools=document.createElement('div'); tools.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center';
+      const u=document.createElement('button'); u.type='button'; u.textContent='↩ Undo last'; u.onclick=()=>{ RV.tmp.pop(); renderRev(); };
+      const r=document.createElement('button'); r.type='button'; r.textContent='↻ Start over'; r.onclick=()=>{ RV.tmp=[]; renderRev(); };
+      const h=document.createElement('span'); h.style.cssText='font-size:13.5px;color:var(--soft)'; h.textContent='Or tap any placed step (✕) to send it back.';
+      tools.append(u,r,h); wrap.appendChild(tools); }
+    if(!st){ const c=document.createElement('button'); c.type='button'; c.className='go'; c.style.marginTop='10px'; c.textContent='Check order'; c.disabled=seq.length!==q.items.length;
+      c.onclick=()=>{ RV.ans[qi]={seq:[...RV.tmp], ok:RV.tmp.every((v,k)=>v===k)}; RV.tmp=[]; save(); renderRev(); }; wrap.appendChild(c); }
+    else feedback(wrap,q,st.ok, fb=>{ if(!st.ok){ const d=document.createElement('div'); d.className='state'; d.innerHTML='<b>Correct order:</b> '+q.items.map((x,k)=>`${k+1}. ${esc(x)}`).join(' → '); fb.appendChild(d);} });
+  } else if(q.type==='click'){
+    const cv=document.createElement('canvas'); cv.className='qcanvas'; wrap.appendChild(cv);
+    const base={ts:TR.t, vs:TR.V, t1:TR.tEnd, padT:14, xLabel:'time (ms) →'};
+    const drawAns=a=>{ const geo=drawGraph(cv,base); const tolT=14/(geo.W-geo.padL-geo.padR)*(geo.t1-geo.t0);
+      const hlA = q.range[0]===q.range[1] ? q.range[0]-tolT*0.5 : q.range[0], hlB = q.range[0]===q.range[1] ? q.range[1]+tolT*0.5 : q.range[1];
+      drawGraph(cv,Object.assign({},base,{highlight:[hlA,hlB], marker:{t:a.t, v:TR.V[idxAt(a.t)], color:a.ok?'#1f9d61':'#d64545'}, xLabel:'green = correct zone'})); };
+    if(st){ requestAnimationFrame(()=>drawAns(st)); feedback(wrap,q,st.ok, fb=>{ const s2=document.createElement('div'); s2.className='state'; s2.innerHTML='Where you tapped: '+stateLine(st.t); fb.appendChild(s2); }); }
+    else {
+      let geo=null; requestAnimationFrame(()=>{ geo=drawGraph(cv,base); });
+      cv.addEventListener('pointerdown',e=>{
+        if(RV.ans[qi] || !geo) return;
+        const r=cv.getBoundingClientRect(), x=e.clientX-r.left;
+        const t=geo.t0+(x-geo.padL)/(geo.W-geo.padL-geo.padR)*(geo.t1-geo.t0);
+        const tolT=14/(geo.W-geo.padL-geo.padR)*(geo.t1-geo.t0);
+        const ok = t>=q.range[0]-tolT && t<=q.range[1]+tolT;
+        RV.ans[qi]={t:clamp(t,0,TR.tEnd), ok}; save(); renderRev();
+      });
+    }
+  } else {
+    const opts=RV.opt[qi], o=document.createElement('div'); o.className='rvo';
+    opts.forEach((orig,k)=>{ const b=document.createElement('button'); b.type='button';
+      let c=''; if(st){ if(orig===0) c='right'; else if(orig===st.pick) c='wrong'; b.disabled=true; }
+      b.className=c; b.innerHTML=`<b>${'ABCD'[k]}</b>${esc(q.choices[orig])}`;
+      b.onclick=()=>{ if(RV.ans[qi]) return; RV.ans[qi]={pick:orig, ok:orig===0}; save(); renderRev(); };
+      o.appendChild(b); });
+    wrap.appendChild(o);
+    if(st) feedback(wrap,q,st.ok, fb=>{ if(q.demo!=null){ const s2=document.createElement('div'); s2.className='state'; s2.innerHTML='At this moment: '+stateLine(q.demo); fb.appendChild(s2); miniGraph(fb,q.demo); } });
+  }
+  save();
+}
+$('#rvnext').addEventListener('click',()=>{ if(RV.i>=Q.length) rvNew(); else RV.i++; RV.tmp=[]; renderRev(); $('#secR').scrollTop=0; });
+$('#rvback').addEventListener('click',()=>{ if(RV.i>0){ RV.i--; RV.tmp=[]; renderRev(); } });
+
+/* =====================================================================
+   4 · EXTENSION: altering the action potential, and the whole nervous system
+   A separate copy of the model with adjustable parts; the main model above is untouched.
+===================================================================== */
+class XNeuron{
+  constructor(o={}){ this.p=Object.assign({gNa:3,gK:2.2,gL:0.5,ENa:60,EK:-90,EL:-70,ttx:false},o); this.t=0; this.V=this.p.EL; this.na='closed'; this.k=0; this.kT=0; this.tOpen=0; this.stims=[]; this.ap=0; }
+  stim(a,d=0.3){ this.stims.push({t0:this.t,a,d}); }
+  step(dt){ const p=this.p, reset=p.EL+0.5;
+    if(!p.ttx){
+      if(this.na==='closed' && this.V>=-55){ this.na='open'; this.tOpen=this.t; this.ap++; }
+      else if(this.na==='open' && (this.V>=30 || this.t-this.tOpen>=0.7)){ this.na='inactivated'; this.kT=1; }
+      else if(this.na==='inactivated' && this.V<=reset){ this.na='closed'; this.kT=0; }
+    }
+    this.k += (this.kT-this.k)*Math.min(1, dt/(this.kT>this.k?0.25:1.3));
+    let I=0; for(const s of this.stims) if(this.t>=s.t0 && this.t<s.t0+s.d) I+=s.a/s.d;
+    const dV=(this.na==='open'?p.gNa:0)*(p.ENa-this.V) + p.gK*this.k*(p.EK-this.V) + p.gL*(p.EL-this.V) + I;
+    this.V+=dV*dt; this.t+=dt;
+  }
+}
+function xsim(p, amp=22, t1=14){ const n=new XNeuron(p), dt=0.005, pts=[]; let k=0;
+  while(n.t<t1){ if(k===Math.round(1/dt)) n.stim(amp); n.step(dt); if(k%8===0) pts.push([n.t,n.V]); k++; }
+  return {pts, ap:n.ap}; }
+const NORMAL={}, TTX={ttx:true}, TEA={gK:0.11};
+function traceSVG(traces, o={}){
+  const W=420,H=210,pl=46,pr=12,pt=14,pb=36,t1=o.t1||14,vMax=40,vMin=-92;
+  const X=t=>pl+t/t1*(W-pl-pr), Y=v=>pt+(vMax-v)/(vMax-vMin)*(H-pt-pb);
+  let g=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+  [[30,'+30','#e2e8f0'],[0,'0','#e2e8f0'],[-55,'−55','#8a5cc7',"6 4"],[-70,'−70','#5b9bd5',"2 4"],[-90,'−90','#e2e8f0']].forEach(([v,l,c,d])=>{
+    g+=`<path d="M${pl} ${Y(v)} L${W-pr} ${Y(v)}" stroke="${c}" stroke-width="${d?1.5:1}" ${d?`stroke-dasharray="${d}"`:''}/><text x="${pl-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${d?c:'#4a5568'}">${l}</text>`; });
+  g+=`<text x="${W-pr-2}" y="${Y(-55)-4}" font-size="10" text-anchor="end" fill="#8a5cc7">threshold</text>`;
+  g+=`<path d="M${pl} ${pt-4} L${pl} ${H-pb} L${W-pr} ${H-pb}" stroke="#4a5568" stroke-width="1.5" fill="none"/>`;
+  for(let t=0;t<=t1;t+=2) g+=`<text x="${X(t)}" y="${H-pb+14}" font-size="10.5" text-anchor="middle" fill="#4a5568">${t}</text>`;
+  g+=`<text x="${(pl+W)/2}" y="${H-6}" font-size="11.5" text-anchor="middle" fill="#1d2a44">Time (ms)</text>`;
+  g+=`<text x="13" y="${(pt+H-pb)/2}" font-size="11.5" text-anchor="middle" fill="#1d2a44" transform="rotate(-90 13 ${(pt+H-pb)/2})">Membrane potential (mV)</text>`;
+  g+=`<text x="${X(1)}" y="${H-pb-4}" font-size="13" text-anchor="middle">⚡</text>`;
+  traces.forEach(tr=>{ const d=tr.pts.map(([t,v],k)=>`${k?'L':'M'}${X(t).toFixed(1)} ${Y(clamp(v,vMin,vMax)).toFixed(1)}`).join(' ');
+    g+=`<path d="${d}" stroke="${tr.color}" stroke-width="${tr.w||3}" fill="none" stroke-linejoin="round" ${tr.dash?`stroke-dasharray="${tr.dash}"`:''}/>`; });
+  const nl=traces.filter(t=>t.label).length; if(nl) g+=`<rect x="${W-pr-124}" y="${pt}" width="122" height="${nl*16+6}" rx="6" fill="#fff" opacity=".92" stroke="#e2e8f0"/>`;
+  let ly=pt+4; traces.forEach(tr=>{ if(!tr.label) return; g+=`<path d="M${W-pr-118} ${ly+6} L${W-pr-98} ${ly+6}" stroke="${tr.color}" stroke-width="3" ${tr.dash?`stroke-dasharray="${tr.dash}"`:''}/><text x="${W-pr-94}" y="${ly+10}" font-size="11.5" fill="#1d2a44">${tr.label}</text>`; ly+=16; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'Membrane potential over time')}" font-family="Atkinson Hyperlegible,sans-serif">${g}</svg>`;
+}
+function systemSVG(){
+  const box=(x,y,w,h,t,f,b)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f||'#f4f1ee'}" stroke="#b9b2aa"/>`+t.split('\n').map((ln,k,a)=>`<text x="${x+w/2}" y="${y+h/2+4+(k-(a.length-1)/2)*13}" font-size="11.5" text-anchor="middle" font-weight="${b?800:700}" fill="#1d2a44">${ln}</text>`).join('');
+  const ar=(d)=>`<path d="${d}" stroke="#f08a24" stroke-width="4" fill="none" marker-end="url(#ao)" stroke-linejoin="round"/>`;
+  let g=`<rect width="474" height="300" fill="#fff"/><rect x="0" y="0" width="474" height="58" fill="#ddd3ea"/><rect x="0" y="58" width="474" height="150" fill="#fbf0cf"/><rect x="0" y="208" width="474" height="92" fill="#f3eef6"/>`;
+  g+=`<text x="8" y="16" font-size="10.5" font-weight="800" fill="#4b3a7a">CENTRAL NERVOUS SYSTEM</text><text x="8" y="74" font-size="10.5" font-weight="800" fill="#7a5c00">PERIPHERAL NERVOUS SYSTEM</text>`;
+  g+=ar('M95 214 L95 112')+ar('M95 82 L95 36 L192 36')+ar('M282 36 L345 36 L345 80')+ar('M345 110 L345 128 L290 128 L290 146')+ar('M345 128 L405 128 L405 146')+ar('M290 176 L290 230')+ar('M405 176 L405 230');
+  g+=box(192,20,90,32,'Brain and\nspinal cord','#fff',1)+box(45,82,100,30,'Afferent division')+box(295,80,100,30,'Efferent division')+box(250,146,80,30,'Somatic')+box(365,146,80,30,'Autonomic\n(symp. / parasymp.)');
+  g+=box(40,232,110,40,'Sensory receptors\n(detect changes)')+box(250,232,80,40,'Skeletal\nmuscle')+box(350,232,110,40,'Smooth & cardiac\nmuscle, glands');
+  g+=`<g font-size="11" font-weight="800" fill="#b35400"><text x="102" y="168">⚡ APs</text><text x="292" y="210" text-anchor="end">⚡</text><text x="412" y="210">⚡</text><text x="300" y="30">⚡ APs</text></g>`;
+  g+=`<text x="237" y="292" font-size="11" text-anchor="middle" fill="#4a5568">Orange arrows = neurons carrying action potentials · each one starts at an axon hillock</text>`;
+  return `<svg viewBox="0 0 474 300" role="img" aria-label="Diagram of the nervous system divisions; every arrow is neurons carrying action potentials" font-family="Atkinson Hyperlegible,sans-serif"><defs><marker id="ao" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12z" fill="#f08a24"/></marker></defs>${g}</svg>`;
+}
+function whereSVG(block){
+  const P=[['na',110,'Voltage-gated Na⁺','#b9a8ef','#7a5cd6'],['k',240,'Voltage-gated K⁺','#f8c79a','#ef8a2f'],['pump',370,'Na⁺/K⁺ pump','#4f9d93','#2f8579']];
+  let g=`<rect width="474" height="130" fill="#fff"/><rect x="0" y="0" width="474" height="44" fill="#eaf4fb"/><rect x="0" y="80" width="474" height="50" fill="#fdf2e3"/><rect x="0" y="44" width="474" height="36" fill="#f6e7b9"/>`;
+  g+=`<text x="8" y="16" font-size="11" fill="#4a6378" font-weight="700">OUTSIDE</text><text x="8" y="124" font-size="11" fill="#4a6378" font-weight="700">INSIDE</text>`;
+  P.forEach(([k,x,l,f,s])=>{ const on=block!==k;
+    if(k==='pump') g+=`<rect x="${x-24}" y="38" width="48" height="48" rx="12" fill="${f}" opacity="${on?1:.55}"/>`;
+    else g+=`<rect x="${x-20}" y="38" width="15" height="48" rx="5" fill="${f}" stroke="${s}" stroke-width="2" opacity="${on?1:.55}"/><rect x="${x+5}" y="38" width="15" height="48" rx="5" fill="${f}" stroke="${s}" stroke-width="2" opacity="${on?1:.55}"/>`;
+    g+=`<text x="${x}" y="${k==='pump'?104:104}" font-size="11.5" text-anchor="middle" font-weight="700" fill="${s}">${l}</text>`;
+    if(!on) g+=`<g stroke="#c92a2a" stroke-width="6" stroke-linecap="round"><path d="M${x-16} 46 L${x+16} 78 M${x+16} 46 L${x-16} 78"/></g><text x="${x}" y="30" font-size="12.5" text-anchor="middle" font-weight="800" fill="#c92a2a">${block==='na'?'TTX blocks here':block==='k'?'TEA blocks here':'Ouabain blocks here'}</text>`;
+  });
+  return `<svg viewBox="0 0 474 130" role="img" aria-label="Diagram of the three proteins showing which one is blocked" font-family="Atkinson Hyperlegible,sans-serif">${g}</svg>`;
+}
+const FIG = {
+  ttx: ()=>traceSVG([{pts:xsim(NORMAL).pts,color:'#9aa3ae',dash:'5 4',label:'before TTX'},{pts:xsim(TTX).pts,color:'#7a5cd6',label:'with TTX'}],{aria:'Before TTX a full action potential; with TTX only a small bump past threshold that fades'}),
+  tea: ()=>traceSVG([{pts:xsim(NORMAL).pts,color:'#9aa3ae',dash:'5 4',label:'before TEA'},{pts:xsim(TEA).pts,color:'#ef8a2f',label:'with TEA'}],{aria:'With TEA the action potential rises normally but falls slowly with almost no undershoot'}),
+  pump:()=>{ const W=420,H=210,pl=46,pr=12,pt=14,pb=36,X=t=>pl+t/30*(W-pl-pr),Y=v=>pt+(-45-v)/(-45+75)*(H-pt-pb);
+    const pts=[[0,-70],[5,-69],[10,-67],[15,-64.5],[20,-61.5],[25,-59],[30,-57]];
+    let g=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+    [-50,-55,-60,-65,-70,-75].forEach(v=>{ const th=v===-55, r=v===-70; g+=`<path d="M${pl} ${Y(v)} L${W-pr} ${Y(v)}" stroke="${th?'#8a5cc7':r?'#5b9bd5':'#e2e8f0'}" stroke-width="${th||r?1.5:1}" ${th?'stroke-dasharray="6 4"':r?'stroke-dasharray="2 4"':''}/><text x="${pl-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${th?'#8a5cc7':'#4a5568'}">${v===-50?'−50':'−'+(-v)}</text>`; });
+    g+=`<text x="${W-pr-2}" y="${Y(-55)-4}" font-size="10" text-anchor="end" fill="#8a5cc7">threshold</text>`;
+    g+=`<rect x="${X(0)}" y="${pt}" width="${X(15)-X(0)}" height="14" rx="4" fill="#dff5e9"/><text x="${(X(0)+X(15))/2}" y="${pt+11}" font-size="10.5" text-anchor="middle" fill="#137a48" font-weight="700">normal APs</text>`;
+    g+=`<rect x="${X(20)}" y="${pt}" width="${X(30)-X(20)}" height="14" rx="4" fill="#fde3e3"/><text x="${(X(20)+X(30))/2}" y="${pt+11}" font-size="10.5" text-anchor="middle" fill="#b42c2c" font-weight="700">no APs</text>`;
+    g+=`<path d="M${pl} ${pt-4} L${pl} ${H-pb} L${W-pr} ${H-pb}" stroke="#4a5568" stroke-width="1.5" fill="none"/>`;
+    for(let t=0;t<=30;t+=5) g+=`<text x="${X(t)}" y="${H-pb+14}" font-size="10.5" text-anchor="middle" fill="#4a5568">${t}</text>`;
+    g+=`<text x="${(pl+W)/2}" y="${H-6}" font-size="11.5" text-anchor="middle" fill="#1d2a44">Time after the pump was blocked (minutes)</text>`;
+    g+=`<text x="13" y="${(pt+H-pb)/2}" font-size="11.5" text-anchor="middle" fill="#1d2a44" transform="rotate(-90 13 ${(pt+H-pb)/2})">Resting potential (mV)</text>`;
+    g+=`<path d="${pts.map(([t,v],k)=>(k?'L':'M')+X(t)+' '+Y(v)).join(' ')}" stroke="#c92a2a" stroke-width="3.5" fill="none"/>`+pts.map(([t,v])=>`<circle cx="${X(t)}" cy="${Y(v)}" r="4" fill="#c92a2a"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Resting potential rises from −70 toward −57 mV over 30 minutes; APs are normal at first and fail after about 20 minutes" font-family="Atkinson Hyperlegible,sans-serif">${g}</svg>`; }
+};
+const EXT=[
+ {short:'Case 1 · Na⁺ blocker',kick:'CASE 1 · A PUFFERFISH TOXIN',title:'Blocking the voltage-gated Na⁺ channels',
+  brief:`<p><b>Background.</b> Tetrodotoxin (TTX), found in pufferfish, plugs voltage-gated Na⁺ channels from the outside. Na⁺ can no longer flow through them. The K⁺ channels and the pump are not affected.</p>
+   <p><b>Method.</b> Scientists recorded the membrane potential at the axon hillock and gave the same stimulus before and after adding TTX.</p>
+   <p><b>Results.</b> Before TTX, the stimulus triggered a normal action potential. With TTX, the same stimulus only made a small bump that faded back to −70 mV (Figure 1). Much stronger stimuli did not trigger an AP either.</p>`,
+  where:'na', fig:'ttx', figcap:'Figure 1. Membrane potential at the axon hillock before and with TTX. Simplified example data from the model.',
+  qs:[
+   {q:'In Figure 1, the TTX trace rises past −55 mV, but no action potential happens. Which explanation best connects the data to the model?',o:['The voltage reaches −55 mV, but blocked Na⁺ channels let no Na⁺ in, so the membrane can\'t depolarize','TTX raises the threshold to 0 mV, so the bump never gets high enough to set off a full action potential','TTX opens the K⁺ channels early, so K⁺ leaving cancels the stimulus before an AP can get started','The bump is too brief: an AP only fires if the hillock stays above −55 mV for a full millisecond'],a:0,x:'Reaching −55 mV only matters because it lets Na⁺ rush in. With the Na⁺ channels plugged, no Na⁺ enters, so there is no depolarization. The bump is just a graded potential that leaks away.',go:3},
+   {q:'With TTX, the voltage-gated K⁺ channels never open after the stimulus. Why?',o:['TTX blocks the K⁺ channels as well, since both channel types share the same plugging site','K⁺ channels only open after the pump runs, and the pump stays off while TTX is present','They open at the +30 mV peak, and without Na⁺ flowing in, the membrane never gets there','K⁺ channels open at −55 mV, but the stimulus fades before the hillock can reach that level'],a:2,x:'Each step depends on the one before it. No Na⁺ influx means no peak, and no peak means the K⁺ channels never get their signal to open.',go:4},
+   {q:'A scientist claims: "If we make the stimulus strong enough, we can still get an action potential with TTX." Evaluate this claim.',o:['Supported: by the all-or-none principle, any stimulus that passes threshold must fire a full AP','Not supported: an AP needs Na⁺ to rush in, and no stimulus can push Na⁺ through a plugged channel','Supported: a stronger stimulus works in the relative refractory period, and TTX works the same way','Not supported: TTX raises the threshold to +30 mV, which is higher than any stimulus can reach'],a:1,x:'All-or-none is about whether threshold opens the Na⁺ channels, not about stimulus strength alone. With the channels blocked, the "all" response can never start, so the claim isn\'t supported.',go:2},
+   {q:'People who eat badly prepared pufferfish can lose the ability to move or even breathe. Using the model, what is the best explanation?',o:['Their neurons fire nonstop because the Na⁺ channels stay open, so the muscles lock up and can\'t relax','Their muscles run out of ATP because TTX blocks the pump, so they can\'t contract even when signaled','Their neurons get stuck in the relative refractory period, so only the strongest signals get through','Their neurons can\'t fire action potentials, so the signals telling muscles to contract are never sent'],a:3,x:'TTX stops action potentials from starting at all. Movement and breathing depend on neurons sending APs, so the signals simply stop. (How the signal travels and reaches a muscle comes later in the unit.)',},
+   {q:'TTX blocks Na⁺ channels in every neuron it reaches, both afferent and efferent. Which set of symptoms best fits?',o:['Paralysis only, because sensory neurons use their receptors instead of Na⁺ channels to send their signals','Numbness only, because motor neurons use the Na⁺/K⁺ pump instead of Na⁺ channels to fire their APs','Numbness and paralysis: afferent signals can\'t reach the CNS, and somatic commands can\'t reach muscle','Only heart-rate and digestion changes, because TTX acts on the autonomic division of the PNS alone'],a:2,x:'Afferent and efferent neurons both rely on voltage-gated Na⁺ channels to fire. With TTX, information can\'t travel in toward the CNS (numbness), and commands can\'t travel out to skeletal muscle through the somatic division (paralysis).',go:3},
+   {q:'You don\'t think about breathing, but the diaphragm is a skeletal muscle. Which division carries the commands to it, and why can TTX stop breathing?',o:['Somatic division: its efferent neurons can\'t fire APs, so the diaphragm gets no command to contract','Parasympathetic division: TTX overstimulates it, so the diaphragm stays relaxed and can\'t contract','Afferent division: TTX blocks the signals from the diaphragm, so the CNS stops sending any commands','Sympathetic division: TTX makes its neurons fire nonstop, so the diaphragm locks up in a cramp'],a:0,x:'Skeletal muscles, the diaphragm included, are controlled by the somatic division, even when the control is automatic. Those efferent neurons need Na⁺ influx at the axon hillock to fire, so with TTX the "arrow" to the diaphragm goes silent.',go:3}]},
+ {short:'Case 2 · K⁺ blocker',kick:'CASE 2 · A K⁺ CHANNEL BLOCKER',title:'Slowing repolarization',
+  brief:`<p><b>Background.</b> Scientists use a chemical called TEA (tetraethylammonium) to block most voltage-gated K⁺ channels. The Na⁺ channels and the pump still work.</p>
+   <p><b>Method.</b> The same stimulus was given to a neuron before and after adding TEA.</p>
+   <p><b>Results.</b> With TEA, the neuron still fired an AP with a normal rise and peak. But repolarization was much slower, the AP lasted about three times longer, and there was almost no undershoot (Figure 2).</p>`,
+  where:'k', fig:'tea', figcap:'Figure 2. Membrane potential at the axon hillock before and with TEA. Simplified example data from the model.',
+  qs:[
+   {q:'Why does the rising phase look normal with TEA?',o:['TEA speeds up the Na⁺ channels, which makes up for the K⁺ channels it blocks during the rise','The rise is caused by K⁺ flowing in, and TEA keeps that K⁺ from leaking back out of the cell','The pump drives the rising phase, and TEA leaves the pump working at its normal rate','Depolarization is Na⁺ rushing in through Na⁺ channels, and TEA only blocks the K⁺ channels'],a:3,x:'The rising phase is Na⁺ rushing in. TEA only blocks K⁺ channels, so everything up to the peak happens normally.',go:3},
+   {q:'Why does the TEA trace have almost no undershoot?',o:['The Na⁺ channels never reset with TEA, so the membrane stays stuck above −70 mV after the AP','The slow K⁺ channels cause the undershoot by letting extra K⁺ out, and TEA blocks those channels','The pump moves extra Na⁺ out during the fall, which cancels out the undershoot almost completely','TEA lets Cl⁻ flow in during the fall, which keeps the membrane from dropping below rest'],a:1,x:'Hyperpolarization is caused by the K⁺ channels\' slow closing. Take away those channels and you take away the undershoot.',go:5},
+   {q:'Predict how TEA changes how many action potentials the neuron can fire per second.',o:['Fewer: each AP lasts longer, so the Na⁺ channels reset later and the absolute refractory period grows','More: with no undershoot there\'s no relative refractory period, so the neuron can fire again much sooner','The same: refractory periods are set by the pump, and TEA doesn\'t change how the pump works','More: K⁺ can\'t leave the cell, so the membrane stays close to threshold in between each AP'],a:0,x:'The Na⁺ channels can\'t reset until the membrane gets back to −70 mV. With slow repolarization that takes much longer, so the absolute refractory period stretches out and fewer APs fit into each second.',go:4},
+   {q:'Compare Case 1 and Case 2. Which conclusion is best supported by both figures?',o:['K⁺ channels are needed to start an AP, and Na⁺ channels are needed to end it quickly','Both toxins stop the AP from starting, but TTX stops it at a lower voltage than TEA','Na⁺ channels are needed to start an AP, and K⁺ channels are needed to end it quickly','Both toxins change only the undershoot, so neither affects how an AP starts or ends'],a:2,x:'Blocking Na⁺ channels (TTX) prevents the AP entirely. Blocking K⁺ channels (TEA) leaves the start alone but wrecks the quick return to rest. Each protein owns a different part of the curve.',},
+   {q:'A strong, steady touch makes a sensory (afferent) neuron fire many APs in a row toward the CNS. With TEA on that neuron, how would the information reaching the control center change?',o:['More APs per second, because with no undershoot the neuron is ready to fire again much sooner','No change, because TEA only affects the efferent neurons that carry commands to muscles','No APs at all, because blocking K⁺ channels stops the AP from starting, just like TTX','Fewer APs per second, because each AP lasts longer and the Na⁺ channels take longer to reset'],a:3,x:'TEA stretches out each AP, so the Na⁺ channels stay inactivated longer and the absolute refractory period grows. Fewer APs fit into each second, so the control center gets a slower stream of information, even though every AP is still full size.',go:4}]},
+ {short:'Case 3 · Pump stopped',kick:'CASE 3 · STOPPING THE PUMP',title:'What happens without the Na⁺/K⁺ pump?',
+  brief:`<p><b>Background.</b> Ouabain, a plant toxin, blocks the Na⁺/K⁺ ATPase pump. Running out of ATP (as when blood flow to the brain stops during a stroke) has a similar effect.</p>
+   <p><b>Method.</b> Scientists blocked the pump, then stimulated a neuron once per second. They compared APs recorded right away, after 10 minutes and after 30 minutes.</p>
+   <p><b>Results.</b> Right after the pump was blocked, the APs looked completely normal. Over the next 30 minutes, the resting potential slowly became less negative (Figure 3). After about 20 minutes, the same stimulus no longer triggered an action potential.</p>`,
+  where:'pump', fig:'pump', figcap:'Figure 3. Resting potential of the neuron after the pump was blocked. Simplified example data.',
+  qs:[
+   {q:'Why are the action potentials normal right after the pump is blocked?',o:['The pump only works during depolarization, so blocking it doesn\'t matter right away','Each AP moves only a tiny fraction of the ions, so the gradients are still there at first','Ouabain needs several minutes of steady ATP use before it can actually start blocking the pump','The K⁺ channels take over the pump\'s job and restore the gradients after each AP'],a:1,x:'The gradients are like a full battery. One AP uses a tiny bit of it, so the channels keep working normally at first even with no pump recharging it.',go:6},
+   {q:'After about 20 minutes without the pump, the neuron stops firing action potentials. What is the best explanation?',o:['The K⁺ channels wear out after thousands of APs, so the membrane can\'t repolarize','The threshold slowly rises toward +30 mV, so the same stimulus can no longer reach it','Na⁺ leaks in and K⁺ leaks out with no pump to reverse it, so the gradients run down','Without the pump, the Na⁺ channels run out of ATP, so they can no longer open at all'],a:2,x:'Each AP depends on Na⁺ rushing in and K⁺ rushing out, and that only happens because of the gradients. With no pump to recharge them, the gradients run down like a battery, until the neuron can no longer fire.',go:6},
+   {q:'A classmate says, "The pump is what repolarizes the membrane after every AP." Use Figure 3 to evaluate this claim.',o:['Not supported: right after the pump is blocked, APs still repolarize, so K⁺ channels do it','Supported: once the pump is blocked, the APs stop repolarizing, so the pump does the job','Supported: the resting potential rises without the pump, so the pump causes repolarization','Not supported: the pump only runs between APs, so it can\'t be working during repolarization'],a:0,x:'If the pump repolarized each AP, the 0-minute trace would get stuck at the top. It doesn\'t, so repolarization must come from the K⁺ channels. The pump\'s job is long-term: keeping the gradients charged.',go:4},
+   {q:'During a stroke, neurons lose their blood supply and soon run low on ATP. Predict what happens to their ability to fire, and why.',o:['They stop firing instantly, because every single AP uses ATP directly to open its gated channels','They keep firing for a while, then fail: without ATP the pump stops and the gradients run down','They fire more and more easily forever, because rest keeps getting closer to threshold','Nothing changes, because APs depend only on voltage-gated channels and never on ATP'],a:1,x:'APs run on the gradients, and the gradients are maintained by ATP. Without ATP, firing continues briefly and then fails as the gradients run down. This is one reason brain tissue is damaged so quickly in a stroke.',},
+   {q:'In a stroke, blood flow stops to part of the brain, while the receptors and muscles elsewhere are fine. Which part of the response to a stimulus fails first, and why?',o:['The receptors fail first, because they need blood flow from the brain to detect changes','The effectors fail first, because muscles need the brain\'s pumps to keep contracting','Nothing fails, because the PNS can integrate all of the information without help from the CNS','Integration in the CNS: brain neurons lose ATP, their gradients fade, and they stop firing'],a:3,x:'Receptors may still detect the stimulus and the effectors could still respond, but the CNS neurons that integrate the information run out of ATP. Without working pumps their gradients run down, they stop firing, and the receptor-to-effector chain breaks in the middle.',go:6},
+   {q:'Glial cells, such as satellite cells in the PNS, help keep the fluid around neurons stable. Without working pumps, K⁺ that leaves during each AP builds up outside. How does that connect to Figure 3?',o:['The K⁺ buildup shrinks the K⁺ gradient, which helps explain why rest becomes less negative','The K⁺ buildup makes the resting potential more negative, which is why the APs stop','K⁺ outside the cell has no effect on the resting potential, so it doesn\'t connect to Figure 3','The K⁺ buildup raises the threshold, which is why the same stimulus stops working'],a:0,x:'With more K⁺ outside, less K⁺ leaks out at rest, so the inside stays more positive. That matches the rising resting potential in Figure 3, and it\'s why keeping the fluid around neurons stable (homeostasis) matters so much.',go:1}]},
+ {short:'Case 5 · The whole system',kick:'CASE 5 · WHAT ARE THE ARROWS?',title:'The action potential in the whole nervous system',
+  brief:`<p><b>The big picture.</b> The nervous system keeps the body in balance (homeostasis). <b>Receptors</b> detect a change, the <b>control center</b> (the brain and spinal cord, the CNS) integrates the information, and <b>effectors</b> (muscles and glands) respond.</p>
+   <p><b>The arrows.</b> In a map of the nervous system, the boxes are the divisions. Every arrow between them is neurons firing action potentials: <b>afferent</b> neurons carry information toward the CNS, and <b>efferent</b> neurons carry commands out to the muscles and glands. Each neuron receives input on its dendrites and makes its all-or-none decision at its axon hillock.</p>
+   <p><b>The support team.</b> Glial cells keep neurons working. Schwann cells (PNS) and oligodendrocytes (CNS) wrap axons in myelin, an insulating fatty cover that allows faster signaling. Satellite cells give PNS neurons structure and help with homeostasis. In the CNS, glia form the framework of the selectively permeable blood–brain barrier, and ependymal cells make and maintain cerebrospinal fluid.</p>
+   <p><b>Scenario.</b> You touch a hot pan and pull your hand away.</p>`,
+  sys:true, figcap:'Figure 5. Divisions of the nervous system. Every arrow is neurons firing action potentials.',
+  qs:[
+   {q:'In the hot-pan scenario, receptors in your skin start the signal. Where does a sensory (afferent) neuron "decide" whether to send that information toward the CNS?',o:['At its dendrites: if the stimulus is strong enough there, the dendrites fire the AP','At its axon hillock: if the graded potential reaches −55 mV, an all-or-none AP fires','In its myelin sheath, which boosts weak graded potentials until they reach threshold','In the brain, which tells the sensory neuron whether to fire before it sends anything'],a:1,x:'Dendrites receive the stimulus and produce a graded potential, but the decision is made at the axon hillock. If it reaches threshold, the whole AP fires; if not, nothing is sent toward the CNS.',go:2},
+   {q:'A dentist numbs one area with a drug that blocks voltage-gated Na⁺ channels in the afferent neurons there. Why doesn\'t the patient feel pain from that area?',o:['The drug spreads to the brain\'s pain center, so the brain ignores the signals it receives','The efferent neurons are blocked, so the muscles can\'t respond to the painful stimulus','The afferent neurons can\'t fire APs, so the information never reaches the CNS to be integrated','The blood–brain barrier stops the pain signal from reaching the brain while the numbing drug works'],a:2,x:'The receptors may still respond, but without Na⁺ influx the afferent neurons can\'t fire action potentials. No APs means no information travels along the afferent "arrow" to the CNS, so nothing is felt.',go:3},
+   {q:'During "fight or flight," sympathetic neurons stimulate the heart to beat faster. What changes at the axon hillocks of those neurons?',o:['They fire APs more often. Each AP stays the same size, because of all-or-none','They fire bigger APs with higher peaks, so each AP carries a stronger message','Their threshold drops to −90 mV, so they fire even with no stimulus at all','Each AP lasts much longer, so the heart gets a longer signal with every beat'],a:0,x:'APs are all-or-none, so a stronger message can\'t mean a bigger AP. Instead, neurons fire more APs per second. The refractory periods set the top speed: a new AP can\'t start until the Na⁺ channels reset.',go:5},
+   {q:'Satellite cells and CNS glia help keep the fluid around neurons stable. If K⁺ built up in the fluid outside neurons, what would happen?',o:['Rest would become more negative, farther from threshold, so neurons would fire less','Nothing would change, because only the K⁺ inside the cell affects resting potential','The Na⁺/K⁺ pump would stop at once, so every neuron would quit firing right away','Rest would become less negative, closer to −55 mV, so neurons could fire too easily'],a:3,x:'This is the High K⁺ outside condition from the what-if lab. A smaller K⁺ gradient means less K⁺ leaks out at rest, so the membrane rests closer to threshold. Keeping the surrounding fluid stable is part of how glia support homeostasis.',go:1},
+   {q:'The blood–brain barrier is selectively permeable. Using the action potential model, why does that matter for neurons in the brain?',o:['It lets every substance in the blood reach neurons quickly, so they always get the ions they need','It keeps the fluid around brain neurons stable, protecting the gradients the AP depends on','It wraps brain axons in myelin, which protects their gradients from changes in the blood','It makes action potentials travel faster by insulating the neurons from the blood'],a:1,x:'Ion levels and other substances in the blood can change (after a meal or exercise, for example). By controlling what reaches the fluid around neurons, the barrier protects the resting potential and the gradients that power every AP.',go:1},
+   {q:'Myelin is an insulating, fatty cover that allows faster signaling. Why does it make sense that the axon hillock is NOT covered in myelin?',o:['The axon hillock is too small and cone-shaped for glial cells to wrap it in myelin','Myelin at the hillock would make it fire nonstop, since insulation lowers the threshold','To start an AP, Na⁺ must reach the channels at the hillock, so it can\'t be insulated','Myelin is only made in the CNS, and the axon hillock sits in the PNS part of the neuron'],a:2,x:'The hillock is where threshold is reached and Na⁺ rushes in. An insulating cover would block ions from reaching those channels, so the trigger zone stays exposed. (How myelin speeds up signaling along the axon comes later in the unit.)',go:3}]},
+ {short:'Case 4 · What-if lab',lab:true,
+  qs:[
+   {q:'Turn on "High K⁺ outside." Why does the resting potential become less negative?',o:['Extra K⁺ outside rushes in through the voltage-gated K⁺ channels and adds positive charge inside','Extra K⁺ outside stops the pump, so Na⁺ builds up inside and makes the inside more positive','With more K⁺ outside, less K⁺ leaks out at rest, so the inside keeps more positive charge','Extra K⁺ outside opens the Na⁺ channels at rest, so Na⁺ leaks in and raises the voltage'],a:2,x:'At rest, K⁺ leaking out is a big reason the inside is negative. A smaller gradient means less K⁺ leaves, so the inside keeps more positive charge.',go:1},
+   {q:'Switch the stimulus to Weak. Which single change lets the WEAK stimulus fire an action potential?',o:['TTX','High K⁺ outside','TEA','None of these changes'],a:1,x:'High K⁺ outside moves rest closer to −55 mV, so a smaller graded potential is enough to reach threshold. Test each option in the lab to check.',go:2},
+   {q:'Predict, then test: turn on TTX and High K⁺ outside together. What happens with a normal stimulus?',o:['An AP fires with a higher peak, because rest started closer to threshold','An AP fires normally, because high K⁺ outside cancels out the effect of TTX','The neuron fires nonstop, because rest now sits above the −55 mV threshold','Rest is less negative, but still no AP fires, because Na⁺ can\'t flow in'],a:3,x:'High K⁺ moves rest closer to threshold, but an AP still needs Na⁺ to rush in. TTX blocks that, so there\'s only a graded potential.',go:3},
+   {q:'A company wants a medicine that makes overactive neurons (for example, during a seizure) fire less easily. Based on the lab, which kind of drug would work best, and why?',o:['One that makes rest more negative, so the membrane sits farther from threshold','One that makes rest less negative, so each AP finishes faster and uses less energy','One that blocks the pump, so the neuron saves ATP and calms down over time','One that makes K⁺ channels close faster, so the undershoot is shorter after each AP'],a:0,x:'Moving rest farther from −55 mV works like a built-in relative refractory period: a normal stimulus is no longer enough. Some real anti-seizure medicines work this way, by helping K⁺ channels stay open.',go:5}]}
+];
+{ const i5=EXT.findIndex(c=>c.sys); EXT.push(EXT.splice(i5,1)[0]); }
+// what-if lab
+let labX={ttx:false,tea:false,pump:false,hik:false,weak:false};
+function labParams(s){ const p={}; if(s.ttx) p.ttx=true; if(s.tea) p.gK=0.11;
+  if(s.hik){ p.EK=-80; p.EL=-62; }
+  return p; }
+function analyse(pts){ const rest=pts.find(([t])=>t>=0.9)[1]; let pk=-999,ip=0; pts.forEach(([t,v],k)=>{ if(v>pk){pk=v;ip=k;} });
+  const up=pts.findIndex(([t,v])=>t>1 && v>=-55), dn=up>=0?pts.findIndex(([t,v],k)=>k>ip && v<-55):-1;
+  const minAfter=Math.min(...pts.slice(ip).map(p=>p[1]));
+  return {rest,peak:pk,dur:(up>=0&&dn>0)?pts[dn][0]-pts[up][0]:null,under:minAfter<rest-2?minAfter:null}; }
+function labHTML(){
+  const s=labX, amp=s.weak?9:22, cur=xsim(labParams(s),amp), nor=xsim({},amp), r=analyse(cur.pts), fired=cur.ap>0;
+  const sw=[['ttx','TTX (blocks Na⁺ channels)'],['tea','TEA (blocks K⁺ channels)'],['hik','High K⁺ outside']];
+  const notes=[];
+  if(s.hik) notes.push('High K⁺ outside shrinks the K⁺ gradient, so less K⁺ leaks out and rest moves closer to threshold.');
+  if(s.ttx) notes.push('TTX plugs the Na⁺ channels, so Na⁺ can\'t rush in and no AP can start.');
+  if(s.tea && fired) notes.push('TEA blocks the K⁺ channels, so repolarization is slow and there is almost no undershoot.');
+  if(!fired && !s.ttx) notes.push('The stimulus didn\'t reach −55 mV, so it faded away (all-or-none).');
+  if(!fired && s.ttx && r.peak>=-55) notes.push('The bump even passed −55 mV, but with no Na⁺ flowing in there is no AP.');
+  if(fired && !s.ttx && !s.tea && !s.hik) notes.push('A normal action potential.');
+  const f=v=>v==null?'—':fmtV(v);
+  return `<div class="kick">CASE 4 · WHAT-IF LAB</div><h3>Alter the action potential</h3><p>Switch conditions on and off. <b>Predict first</b>, then compare with the normal AP (grey dashes).</p>
+   <div class="labsw">${sw.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${s[k]}">${t}<span class="onoff">${s[k]?'ON':'OFF'}</span></button>`).join('')}</div>
+   <div class="seg2">Stimulus: <button type="button" data-w="0" aria-pressed="${!s.weak}">Normal</button><button type="button" data-w="1" aria-pressed="${s.weak}">Weak</button></div>
+   <figure>${traceSVG([{pts:nor.pts,color:'#9aa3ae',dash:'5 4',label:'normal'},{pts:cur.pts,color:'#0b6fa8',label:'your conditions'}],{aria:'Your altered action potential compared with normal'})}<figcaption>Same stimulus (⚡) for both traces. Simplified model.</figcaption></figure>
+   <div class="labtab"><span>Action potential fired?</span><b>${fired?'yes':'no'}</b><span>Resting potential</span><b>${f(r.rest)}</b><span>Peak</span><b>${f(r.peak)}</b><span>Time above −55 mV</span><b>${fired&&r.dur!=null?r.dur.toFixed(1)+' ms':'—'}</b><span>Undershoot below rest?</span><b>${fired&&r.under!=null?'yes, to '+f(r.under):'no'}</b></div>
+   <p class="labnote">${notes.join(' ')}</p>`;
+}
+let exC=0, exI=0, exA={};
+function renderExt(){
+  const C=EXT[exC], r=C.qs[exI], key=exC+'-'+exI, st=exA[key];
+  $('#exCases').innerHTML=EXT.map((c,k)=>{ const done=c.qs.every((_,j)=>exA[k+'-'+j]); return `<button type="button" data-c="${k}" aria-current="${k===exC}" class="${done?'fin':''}">${c.short}${done?' ✓':''}</button>`; }).join('');
+  $('#exCases').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ exC=+b.dataset.c; exI=0; renderExt(); }));
+  if(C.lab){ $('#exBrief').innerHTML=labHTML();
+    $('#exBrief').querySelectorAll('.labsw button').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.k; labX[k]=!labX[k]; renderExt(); }));
+    $('#exBrief').querySelectorAll('.seg2 button').forEach(b=>b.addEventListener('click',()=>{ labX.weak=b.dataset.w==='1'; renderExt(); })); }
+  else if(C.sys) $('#exBrief').innerHTML=`<div class="kick">${C.kick}</div><h3>${C.title}</h3>${C.brief}<figure>${systemSVG()}<figcaption>${C.figcap}</figcaption></figure>`;
+  else $('#exBrief').innerHTML=`<div class="kick">${C.kick}</div><h3>${C.title}</h3>${C.brief}<figure>${whereSVG(C.where)}<figcaption>Where the change acts on the model.</figcaption></figure><figure>${FIG[C.fig]()}<figcaption>${C.figcap}</figcaption></figure>`;
+  const total=EXT.reduce((a,c)=>a+c.qs.length,0), score=Object.values(exA).filter(a=>a&&a.ok).length, last=exC===EXT.length-1&&exI===C.qs.length-1;
+  $('#exQ').innerHTML=`<div class="exprog"><span>${C.short} · question ${exI+1} of ${C.qs.length}</span><span>Score ${score} of ${total}</span></div>
+    <h3>${esc(r.q)}</h3><div class="rvo">${r.o.map((o,k)=>{ let c=''; if(st){ if(k===r.a) c='right'; else if(k===st.pick) c='wrong'; } return `<button type="button" data-k="${k}" class="${c}" ${st?'disabled':''}><b>${'ABCD'[k]}</b>${esc(o)}</button>`; }).join('')}</div>
+    ${st?`<div class="rvx ${st.ok?'':'no'}"><p><b>${st.ok?'Correct!':'Not quite.'}</b> ${esc(r.x)}</p><button type="button" class="jmp1">▶ See Step ${r.go} in the model</button></div>`:''}
+    <div class="exnav"><button type="button" id="exBack" ${exC===0&&exI===0?'disabled':''}>◀ Back</button><button type="button" class="go" id="exNext">${last?'Start over':exI===C.qs.length-1?'Next case ▶':'Next ▶'}</button></div>`;
+  $('#exQ').querySelectorAll('.rvo button').forEach(b=>b.addEventListener('click',()=>{ if(exA[key]) return; const k=+b.dataset.k; exA[key]={pick:k,ok:k===r.a}; renderExt(); }));
+  const jb=$('#exQ').querySelector('.jmp1'); if(jb) jb.addEventListener('click',()=>jump(r.go));
+  $('#exBack').addEventListener('click',()=>{ if(exI>0) exI--; else if(exC>0){ exC--; exI=EXT[exC].qs.length-1; } renderExt(); });
+  $('#exNext').addEventListener('click',()=>{ if(last){ exC=0; exI=0; exA={}; } else if(exI<C.qs.length-1) exI++; else { exC++; exI=0; } renderExt(); $('#secE').scrollTop=0; });
+  save();
+}
+
+/* =====================================================================
+   KEY & TIPS
+===================================================================== */
+const KEY=[
+  ['<circle cx="12" cy="18" r="8" fill="#7a5cd6"/><circle cx="32" cy="18" r="8" fill="#ef8a2f"/>','Na⁺ (purple) and K⁺ (orange). Cl⁻ is green and the trapped negative proteins (Pr⁻) are grey.'],
+  ['<text x="14" y="24" font-size="22" font-weight="900" fill="#d64545" text-anchor="middle">+</text><text x="36" y="24" font-size="22" font-weight="900" fill="#2f6fd6" text-anchor="middle">−</text>','Charge along each face of the membrane. At rest, + outside and − inside. They flip during depolarization, starting at the open Na⁺ channel.'],
+  ['<rect x="12" y="4" width="10" height="28" rx="3" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/><rect x="28" y="4" width="10" height="28" rx="3" fill="#b9a8ef" stroke="#7a5cd6" stroke-width="2"/><circle cx="25" cy="33" r="4" fill="#b42c2c"/>','Voltage-gated Na⁺ channel. The bar on top is the activation gate. The red "ball" is the inactivation gate that plugs it at +30 mV.'],
+  ['<rect x="12" y="4" width="10" height="28" rx="3" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/><rect x="28" y="4" width="10" height="28" rx="3" fill="#f8c79a" stroke="#ef8a2f" stroke-width="2"/>','Voltage-gated K⁺ channel. Watch its gate open and close slowly.'],
+  ['<rect x="10" y="4" width="32" height="28" rx="8" fill="#4f9d93"/>','Na⁺/K⁺ ATPase pump: 3 Na⁺ out, 2 K⁺ in, using ATP.'],
+  ['<rect x="4" y="6" width="20" height="24" fill="rgba(214,69,69,.35)"/><rect x="26" y="6" width="22" height="24" fill="rgba(240,196,40,.55)"/>','Refractory periods on the graph: absolute (red, absolutely impossible) and relative (yellow, relatively more difficult).'],
+  ['<path d="M18 4 L18 30" stroke="#7a5cd6" stroke-width="6" opacity=".4"/><path d="M34 30 L34 4" stroke="#ef8a2f" stroke-width="6" opacity=".4"/>','Faded arrows: the direction each ion\'s gradient pushes it (Na⁺ in, K⁺ out).']
+];
+$('#key').innerHTML=KEY.map(([svg,s])=>`<svg viewBox="0 0 52 36">${svg}</svg><span>${s}</span>`).join('');
+$('#try').innerHTML=['<b>Predict before each step.</b> Tap 🤔 Predict for a quick question about the step before it plays (or turn it on for every step in ⚙ settings). Which ion moves next, and which way? Will the voltage go up or down?','<b>Watch the checklists.</b> Call out each ion movement and checkpoint before it ticks off.','<b>Use the refractory status.</b> At each moment, could a second stimulus fire an AP? Why or why not?','<b>Check yourself:</b> why don\'t the Na⁺ channels reopen as the voltage passes −55 mV on the way down?'].map(s=>`<li>${s}</li>`).join('');
+$('#lim').textContent='This model is simplified. A real action potential lasts only a few milliseconds, so everything here is slowed way down, and far fewer ions are drawn than really move. The voltages (−70, −55 and +30 mV) follow the lesson. Real K⁺ channels begin opening a little before the peak. The pump is paused during Steps 2–5 so the channels are easier to follow; in a real neuron it runs in the background the whole time.';
+$('#keyBtn').addEventListener('click',()=>{ $('#keyModal').hidden=false; $('#keyClose').focus(); });
+$('#keyClose').addEventListener('click',()=>{ $('#keyModal').hidden=true; $('#keyBtn').focus(); });
+$('#keyModal').addEventListener('click',e=>{ if(e.target===$('#keyModal')) $('#keyModal').hidden=true; });
+$('#setBtn').addEventListener('click',e=>{ e.stopPropagation(); const p=$('#setPop'), o=p.hidden; p.hidden=!o; $('#setBtn').setAttribute('aria-expanded',o); });
+document.addEventListener('click',e=>{ const p=$('#setPop'); if(!p.hidden && !p.contains(e.target) && e.target!==$('#setBtn')){ p.hidden=true; $('#setBtn').setAttribute('aria-expanded',false); } });
+$('#fs').addEventListener('click',()=>{ const d=document, el=d.documentElement; try{ if(d.fullscreenElement||d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { const r=el.requestFullscreen||el.webkitRequestFullscreen; if(r){ const p=r.call(el); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} $('#setPop').hidden=true; });
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) $('#fs').hidden=true;
+
+/* =====================================================================
+   TABS, SAVING, KEYBOARD, MAIN LOOP
+===================================================================== */
+let tab='S';
+const HN={S:'steps',F:'refractory',P:'practice',R:'review',E:'extension'}, NH={steps:'S',refractory:'F',practice:'P',review:'R',extension:'E'};
+function save(){ try{ localStorage.setItem('action-potential-v3', JSON.stringify({tab, step:curStep(), sub, sb:SB, seen:!!seen.S, rv:{order:RV.order,i:RV.i,ans:RV.ans,opt:RV.opt,pool:RV.pool}, exA, exC, exI, labX})); }catch(e){} }
+function setTab(t){
+  tab=t; try{ if(location.hash!=='#'+HN[t]) history.replaceState(null,'','#'+HN[t]); }catch(e){}
+  ['S','F','P','R','E'].forEach(k=>{ $('#tab'+k).setAttribute('aria-selected',k===t); $('#sec'+k).hidden=k!==t; });
+  if(t!=='S'){ A.playing=false; $('#intro').style.display='none'; }
+  if(t==='S' && !seen.S) intro();
+  if(t==='R') renderRev(); if(t==='E') renderExt(); if(t==='F') requestAnimationFrame(renderRF);
+  save();
+}
+function jump(step){ setTab('S'); goToStep(step); }
+['S','F','P','R','E'].forEach(k=>$('#tab'+k).addEventListener('click',()=>setTab(k)));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ $('#keyModal').hidden=true; $('#setPop').hidden=true; return; }
+  if(tab!=='S' || !$('#keyModal').hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if($('#intro').style.display!=='none') return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); goToStep(curStep()+1); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); goToStep(curStep()-1); }
+  else if(e.key===' '){ e.preventDefault(); $('#play').click(); }
+  else if(e.key==='r'||e.key==='R') goToStep(curStep());
+});
+window.addEventListener('hashchange',()=>{ const w=NH[location.hash.slice(1)]; if(w && w!==tab) setTab(w); });
+
+// restore where the student left off
+{ let sv=null; try{ sv=JSON.parse(localStorage.getItem('action-potential-v3')||'null'); }catch(e){}
+  if(sv){ if(sv.rv && sv.rv.order && sv.rv.order.length===Q.length){ Object.assign(RV, sv.rv); RV.tmp=[]; }
+    exA=sv.exA||{}; exC=Math.min(sv.exC||0,EXT.length-1); exI=Math.min(sv.exI||0,EXT[exC].qs.length-1); if(sv.labX){ labX=Object.assign(labX,sv.labX); labX.pump=false; }
+    if(sv.seen) seen.S=true; if(sv.sb && sv.sb.s) SB=sv.sb; if(sv.sub) setSub(sv.sub); }
+  goToStep(sv&&sv.step?sv.step:1,false);
+  setTab(NH[location.hash.slice(1)] || (sv&&sv.tab) || 'S');
+}
+function missionCounts(){
+  [['#labMissions','#labCount'],['#chalMissions','#chalCount']].forEach(([l,c])=>{
+    const all=$(l).children.length, done=$(l).querySelectorAll('li.done').length, el=$(c);
+    const t = done===all ? '✓ All complete!' : `${done} of ${all} done`;
+    if(el.textContent!==t){ el.textContent=t; el.classList.toggle('all',done===all); } });
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(tab==='S') animatorFrame(dt);
+  else if(tab==='F') rfFrame(dt);
+  else if(tab==='P'){ if(sub==='lab'){ labFrame(dt); missionCounts(); } else if(sub==='chal'){ chalFrame(dt); missionCounts(); } }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__ap={NEED,RF,rfGo,goToStep,setTab,A,TR,RV,Q,EXT,xsim,labParams,analyse,get exA(){return exA;}};
+
+})();
+</script>
+</body>
+</html>
